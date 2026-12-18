@@ -51,6 +51,9 @@ def main():
         if st['fails']:
             print('FAILED to place:', st['fails'])
             sys.exit(1)
+        import msgpos             # re-center network dialog lines for the English widths
+        orig = open('work/disc/1ST_READ.BIN', 'rb').read()
+        exe = msgpos.apply(exe, orig, entries)
     import asmpatch
     exe = asmpatch.apply(exe)
     if os.path.exists(os.path.join(ROOT, 'tools', 'asmpatch_tour.py')):

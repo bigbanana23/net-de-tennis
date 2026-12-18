@@ -455,7 +455,7 @@
    "00512C"
   ],
   "jp": "コントロールポート",
-  "en": "Control port"
+  "en": " The file in port "
  },
  {
   "id": "M0043",
@@ -466,7 +466,7 @@
    "005140"
   ],
   "jp": "のファイルを",
-  "en": "'s file"
+  "en": ""
  },
  {
   "id": "M0044",
@@ -499,7 +499,7 @@
    "005154"
   ],
   "jp": "ＮＥＴファイル ＝ 　　　",
-  "en": "NET File =       "
+  "en": "       NET File =            "
  },
  {
   "id": "M0047",
@@ -510,7 +510,7 @@
    "00515C"
   ],
   "jp": "のデータが設定されました。",
-  "en": "settings applied."
+  "en": "Settings applied."
  },
  {
   "id": "M0048",
@@ -543,7 +543,7 @@
    "0052BC"
   ],
   "jp": "「通信対戦」モード終了まで　",
-  "en": "Until Network Battle ends, "
+  "en": "Until Network Battle ends,"
  },
  {
   "id": "M0051",
@@ -722,7 +722,7 @@
    "12FCE4"
   ],
   "jp": "コントロールポート　　　に",
-  "en": "Into control port       ,"
+  "en": "Into control port   "
  },
  {
   "id": "M0067",
@@ -6586,7 +6586,7 @@
    "130E9C"
   ],
   "jp": "は必ず入力して下さい。",
-  "en": " is required."
+  "en": "is required."
  },
  {
   "id": "M0631",
@@ -7165,7 +7165,7 @@
    "13135C"
   ],
   "jp": "を登録しました。",
-  "en": " registered."
+  "en": "has been registered."
  },
  {
   "id": "M0681",
@@ -7176,7 +7176,7 @@
    "13138C"
   ],
   "jp": "を登録できませんでした。",
-  "en": " could not be registered."
+  "en": "could not be registered."
  },
  {
   "id": "M0682",
@@ -7231,7 +7231,7 @@
    "1313EC"
   ],
   "jp": "です。",
-  "en": "."
+  "en": ""
  },
  {
   "id": "M0687",
@@ -7253,7 +7253,7 @@
    "13141C"
   ],
   "jp": "にダイヤル中です。",
-  "en": " (dialing...)"
+  "en": "Dialing..."
  },
  {
   "id": "M0689",
@@ -7313,7 +7313,7 @@
    "13148C"
   ],
   "jp": "は現在、通信対戦サーバーに",
-  "en": " is not on the battle server"
+  "en": "is not on the battle server"
  },
  {
   "id": "M0692",
@@ -7507,7 +7507,7 @@
    "13165C"
   ],
   "jp": "のＩＤを登録しますか？",
-  "en": " - register this ID?"
+  "en": "Register this ID?"
  },
  {
   "id": "M0709",
@@ -8146,7 +8146,7 @@
    "131D9C"
   ],
   "jp": "のＩＤを削除してもいいですか？",
-  "en": " - delete this ID?"
+  "en": "Delete this ID?"
  },
  {
   "id": "M0765",
@@ -8262,7 +8262,7 @@
    "131F5C"
   ],
   "jp": "はビジー状態です。",
-  "en": " is busy."
+  "en": "is busy."
  },
  {
   "id": "M0775",
@@ -8329,7 +8329,7 @@
    "131FEC"
   ],
   "jp": "ＮＥＴファイル      ＝",
-  "en": "NET File      ="
+  "en": "NET File ="
  },
  {
   "id": "M0781",
@@ -8572,7 +8572,7 @@
    "1323BC"
   ],
   "jp": "は現在、この対戦ルームにはいません。",
-  "en": " is not in this Battle Room now."
+  "en": "is not in this Battle Room now."
  },
  {
   "id": "M0803",

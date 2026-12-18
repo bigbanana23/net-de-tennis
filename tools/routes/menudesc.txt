@@ -1,0 +1,21 @@
+# title -> main menu; screenshot each menu item's description
+wait 1900
+start
+wait 150
+shot d0
+down
+wait 60
+shot d1
+down
+wait 60
+shot d2
+down
+wait 60
+shot d3
+down
+wait 60
+shot d4
+down
+wait 60
+shot d5
+exit
