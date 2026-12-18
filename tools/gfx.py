@@ -20,6 +20,10 @@ Edit file: {"edits": [ ... ]}, each:
     colour from column box.x-1: for text on an opaque bar), "cols" (from row box.y-1) or "#rrggbbaa".
   - style: plain | shadow | outline | title (gradient fill+outline+shadow) | outline_shadow
   - text may contain "\n" for several lines; size = pixel height of a capital letter (cap height).
+  - orient: "flipv" (stored upside-down), "cw" / "ccw" (sideways text, rotated clockwise /
+    counter-clockwise from normal reading), "transpose" / "transverse" (mirrored across the main /
+    anti-diagonal; SOFTKEY's sideways key labels are transverse);
+    box stays in sheet coordinates.
   - "copy": {"from":[x,y,w,h], "to":[x,y]}  raw pixel block copy (for reusing art), no text.
 """
 import argparse, json, os, sys
@@ -262,7 +266,15 @@ def apply_edits(sheet, edits):
         else:
             reg[:] = np.array(hexc(clr), np.uint8)
         if e.get('text'):
-            img = render_text(e, w, h)
+            o = e.get('orient')
+            turns = {'cw': Image.ROTATE_270, 'ccw': Image.ROTATE_90,
+                     'transpose': Image.TRANSPOSE, 'transverse': Image.TRANSVERSE}
+            if o in turns:            # sideways: lay out in the swapped box, then turn it
+                img = render_text(e, h, w).transpose(turns[o])
+            else:
+                img = render_text(e, w, h)
+                if o == 'flipv':      # stored upside-down (the game samples it with flipped V)
+                    img = img.transpose(Image.FLIP_TOP_BOTTOM)
             base = Image.fromarray(a[y:y + h, x:x + w].copy(), 'RGBA')
             if e.get('over', True):
                 base.alpha_composite(img)

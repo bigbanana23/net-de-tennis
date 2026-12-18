@@ -1,0 +1,6 @@
+{"edits": [
+ {"tex": 1, "find": [0, 4, 256, 40], "text": "NETWORK", "style": "shadow", "font": "ariblk", "size": 20, "fill": "#ffee88", "fill2": "#ff6699", "grad": "h", "shadow": "#3333aa", "shadow_off": [2, 2], "tracking": 2},
+ {"tex": 1, "find": [0, 96, 196, 37], "text": "NET BATTLE", "style": "shadow", "font": "ariblk", "size": 21, "fill": "#ccffff", "fill2": "#ddffaa", "shadow": "#3333aa", "shadow_off": [2, 3]},
+ {"tex": 1, "find": [0, 133, 196, 62], "text": "NET DE\nTENNIS", "style": "shadow", "font": "ariblk", "size": 19, "fill": "#ccffff", "fill2": "#ddffaa", "shadow": "#3333aa", "shadow_off": [2, 3]},
+ {"tex": 1, "find": [0, 194, 196, 30], "text": "HOME PAGE", "style": "shadow", "font": "ariblk", "size": 21, "fill": "#ccffff", "fill2": "#ddffaa", "shadow": "#3333aa", "shadow_off": [2, 3]}
+]}

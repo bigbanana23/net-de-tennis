@@ -1,0 +1,16 @@
+{"edits": [
+ {"tex": 1, "box": [34, 65, 29, 14], "clear": "rows", "orient": "flipv", "text": "ABC", "style": "plain", "font": "arialbd", "size": 7, "fill": "#ffffff"},
+ {"tex": 1, "box": [67, 65, 28, 14], "clear": "rows", "orient": "flipv", "text": "abc", "style": "plain", "font": "arialbd", "size": 7, "fill": "#ffffff"},
+ {"tex": 1, "box": [34, 81, 29, 15], "clear": "rows", "orient": "flipv", "text": "Hira", "style": "plain", "font": "arialbd", "size": 7, "fill": "#ffffff"},
+ {"tex": 1, "box": [67, 81, 28, 15], "clear": "rows", "orient": "flipv", "text": "Kata", "style": "plain", "font": "arialbd", "size": 7, "fill": "#ffffff"},
+ {"tex": 1, "box": [2, 97, 28, 15], "clear": "rows", "orient": "flipv", "text": "Full", "style": "plain", "font": "arialbd", "size": 7, "fill": "#ffffff"},
+ {"tex": 1, "box": [34, 97, 61, 15], "clear": "rows", "orient": "flipv", "text": "Kana Input", "style": "plain", "font": "arialbd", "size": 7, "fill": "#ffffff"},
+ {"tex": 1, "box": [2, 113, 28, 14], "clear": "rows", "orient": "flipv", "text": "Half", "style": "plain", "font": "arialbd", "size": 7, "fill": "#ffffff"},
+ {"tex": 1, "box": [34, 113, 61, 14], "clear": "rows", "orient": "flipv", "text": "Romaji Input", "style": "plain", "font": "arialbd", "size": 7, "fill": "#ffffff"},
+
+ {"tex": 1, "box": [176, 217, 70, 37], "clear": "cols", "text": "INFO", "style": "outline_shadow", "font": "ariblk", "size": 22, "fill": "#ff1030", "edge": "#1a2a8a", "edge_w": 1.5, "shadow": "#7080b0", "shadow_off": [2, 2]},
+
+ {"tex": 0, "box": [241, 89, 15, 30], "orient": "transverse", "text": "Delete", "style": "outline", "font": "arialnb", "size": 7, "fill": "#ffffff", "edge": "#292994"},
+ {"tex": 0, "box": [241, 128, 15, 63], "orient": "transverse", "text": "OK/Enter", "style": "outline", "font": "arialnb", "size": 7, "fill": "#ffffff", "edge": "#292994"},
+ {"tex": 0, "box": [241, 194, 15, 60], "orient": "transverse", "text": "Conv/Space", "style": "outline", "font": "arialnb", "size": 7, "fill": "#ffffff", "edge": "#292994"}
+]}
