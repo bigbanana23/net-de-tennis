@@ -53,6 +53,9 @@ def main():
             sys.exit(1)
     import asmpatch
     exe = asmpatch.apply(exe)
+    if os.path.exists(os.path.join(ROOT, 'tools', 'asmpatch_tour.py')):
+        import asmpatch_tour          # offline tournament mode (separate file, own PATCHES list)
+        exe = asmpatch_tour.apply(exe)
 
     if not a.no_gfx and os.path.isdir('gfx/out'):
         for f in sorted(os.listdir('gfx/out')):
@@ -62,6 +65,8 @@ def main():
             print('gfx:', f, len(data))
     open('build/disc/1ST_READ.BIN', 'wb').write(exe)
     repl['1ST_READ.BIN'] = bytes(exe)
+    import fontpatch
+    fontpatch.main()              # derived from work/disc, regenerated every build
     extra = os.path.join('build', 'extra_files.json')
     if os.path.exists('assets/disc'):
         for dp, dn, fn in os.walk('assets/disc'):
