@@ -1,0 +1,14 @@
+{"edits": [
+ {"tex": 0, "box": [0, 0, 512, 512], "clear": "#000000ff", "text": ""},
+ {"tex": 0, "box": [0, 58, 512, 28], "clear": "none", "text": "Caution!", "style": "plain", "font": "segoeb", "size": 14},
+ {"tex": 0, "box": [6, 117, 500, 26], "clear": "none", "text": "When using this software, keep the room well lit", "style": "plain", "font": "segoesb", "size": 12},
+ {"tex": 0, "box": [6, 145, 500, 26], "clear": "none", "text": "and sit a good distance away from the TV screen.", "style": "plain", "font": "segoesb", "size": 12},
+ {"tex": 0, "box": [6, 203, 500, 26], "clear": "none", "text": "For your health, take a 10 to 20 minute break every hour,", "style": "plain", "font": "segoesb", "size": 12},
+ {"tex": 0, "box": [6, 231, 500, 26], "clear": "none", "text": "and do not play when you are tired or short of sleep.", "style": "plain", "font": "segoesb", "size": 12},
+ {"tex": 0, "box": [6, 259, 500, 26], "clear": "none", "text": "Some people may experience muscle twitching or loss of", "style": "plain", "font": "segoesb", "size": 12},
+ {"tex": 0, "box": [6, 287, 500, 26], "clear": "none", "text": "consciousness when exposed to strong flashing lights or TV images.", "style": "plain", "font": "segoesb", "size": 12},
+ {"tex": 0, "box": [6, 345, 500, 26], "clear": "none", "text": "If you have ever experienced such symptoms,", "style": "plain", "font": "segoesb", "size": 12},
+ {"tex": 0, "box": [6, 373, 500, 26], "clear": "none", "text": "consult a doctor before using this software.", "style": "plain", "font": "segoesb", "size": 12},
+ {"tex": 0, "box": [6, 432, 500, 26], "clear": "none", "text": "If any of these symptoms occur while playing,", "style": "plain", "font": "segoesb", "size": 12},
+ {"tex": 0, "box": [6, 460, 500, 26], "clear": "none", "text": "stop playing immediately and see a doctor.", "style": "plain", "font": "segoesb", "size": 12}
+]}

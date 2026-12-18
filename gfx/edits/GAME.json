@@ -1,0 +1,7 @@
+{"edits": [
+ {"tex": 3, "box": [4, 2, 116, 74], "text": "Back to\nPlayer\nSelect", "style": "shadow", "font": "arialbd", "size": 14, "fill": "#ffccff", "shadow": "#3333aa", "shadow_off": [2, 2]},
+ {"tex": 3, "box": [128, 2, 116, 74], "text": "Rematch\nwith Same\nPlayers", "style": "shadow", "font": "arialbd", "size": 14, "fill": "#ccffcc", "shadow": "#3333aa", "shadow_off": [2, 2]},
+ {"tex": 3, "box": [4, 79, 116, 49], "text": "Back to\nTitle", "style": "shadow", "font": "arialbd", "size": 14, "fill": "#ffccff", "shadow": "#3333aa", "shadow_off": [2, 2]},
+ {"tex": 3, "box": [128, 78, 96, 50], "text": "Back to\nGame", "style": "shadow", "font": "arialbd", "size": 14, "fill": "#ccffcc", "shadow": "#3333aa", "shadow_off": [2, 2]},
+ {"tex": 3, "box": [0, 226, 68, 22], "text": "PAUSE", "style": "shadow", "font": "ariblk", "size": 13, "fill": "#ffffff", "fill2": "#ccccee", "shadow": "#3333aa", "shadow_off": [2, 2]}
+]}
