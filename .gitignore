@@ -1,0 +1,7 @@
+rom/
+build/
+work/
+tools/flycast/
+__pycache__/
+*.pyc
+flycast.exe

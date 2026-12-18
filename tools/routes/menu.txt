@@ -1,0 +1,33 @@
+# title -> main menu tour
+wait 1900
+start
+wait 150
+shot menu0
+down
+wait 40
+shot menu1
+down
+wait 40
+shot menu2
+down
+wait 40
+shot menu3
+down
+wait 40
+shot menu4
+down
+wait 40
+shot menu5
+down
+wait 40
+shot menu6
+# back to exhibition and enter
+a
+wait 120
+shot enter1
+wait 120
+shot enter2
+a
+wait 120
+shot enter3
+exit

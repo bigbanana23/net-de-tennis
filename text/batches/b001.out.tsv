@@ -1,0 +1,140 @@
+M0022	OK!
+M0023	Busy
+M0024	No memory card
+M0025	Not formatted
+M0026	Memory card is full
+M0027	No file found
+M0028	File exists
+M0029	Cannot open
+M0030	Cannot create
+M0031	Executable file exists
+M0032	Cannot access
+M0033	Verify error
+M0034	Error
+M0035	Not formatted.
+M0036	Not enough free blocks.
+M0037	NET File = 
+M0038	None
+M0039	Press the Start Button when ready.
+M0040	Could not load properly.
+M0041	Could not autoload.
+M0042	Control port
+M0043	's file
+M0044	was autoloaded.
+M0045	NET File loaded.
+M0046	NET File =       
+M0047	settings applied.
+M0048	This is not the console you registered with.
+M0049	Please register again.
+M0050	Until Network Battle ends, 
+M0051	never remove the memory card.
+M0052	Press the A Button.
+M0053	A-1
+M0054	A-2
+M0055	B-1
+M0056	B-2
+M0057	C-1
+M0058	C-2
+M0059	D-1
+M0060	D-2
+M0061	Saving requires    blocks
+M0062	free on the memory card.
+M0063	  
+M0064	If you start now, you won't be able to save.
+M0065	Loading the NET File.
+M0066	Into control port       ,
+M0067	please insert a memory card.
+M0068	Could not load properly.
+M0069	Registered, it seems...
+M0070	
+M0071	Balloon faces added
+M0072	Hidden colors unlocked
+M0073	Melody appears!
+M0074	Racket types unlocked
+M0075	You can add a dog
+M0076	In Network Battle,
+M0077	never remove the memory card.
+M0078	Network Battle requires a NET File or
+M0079	   free blocks on a memory card.
+M0080	  
+M0081	See the manual for details.
+M0082	Quit Network Battle?
+M0083	Yes・  No  
+M0084	Int.Server
+M0085	Ext.Server
+M0086	Dir.
+M0087	1P
+M0088	2P
+M0089	Connecting via KDD...
+M0090	Please wait a moment.
+M0091	Don't turn off the power during a match.
+M0092	Not open
+M0093	Open requested, waiting
+M0094	Dialing
+M0095	Authorizing
+M0096	Opened
+M0097	Remote hung up
+M0098	Processing
+M0099	Hanging up
+M0100	Failed
+M0101	Conn
+M0102	Connection to peer failed
+M0103	Line busy
+M0104	Redial blocked by redial restriction
+M0105	Line unplugged or dial-out needed
+M0106	Incoming call
+M0107	Timeout
+M0108	Modem disconnected or broken
+M0109	yen
+M0110	Opt In
+M0111	Opt Out
+M0112	%4d/%2d/%2d (  )
+M0113	 yen/month
+M0114	 of 
+M0115	
+M0116	yen/
+M0117	Y
+M0118	 /
+M0119	G
+M0120	W
+M0121	L
+M0122	yen/ 
+M0123	9999hrs 59min
+M0124	%4dhrs %2dmin
+M0125	P
+M0126	%3dP
+M0127	Coop
+M0128	%4dG%4dW%4dL
+M0129	Searching for an opponent.
+M0130	Please wait a moment.
+M0131	Co-op Doubles matches are not ranked
+M0132	Co-op Doubles
+M0133	 matches are not ranked
+M0134	RANK DOWN
+M0135	RANK UP
+M0136	
+M0139	Enjoy online matches over the network
+M0140	Connect to the Internet
+M0141	Return to the main menu
+M0142	Su
+M0143	Mo
+M0144	Tu
+M0145	We
+M0146	Th
+M0147	Fr
+M0148	Sa
+M0149	1 Player
+M0150	2 players, needs 2 controllers
+M0151	Rnd 1
+M0152	Rnd 2
+M0153	Rnd 3
+M0154	Rnd 4
+M0155	Rnd 5
+M0156	Rnd 6
+M0157	Rnd 7
+M0158	Rnd 8
+M0159	Rnd 9
+M0160	Final
+M0627	Handle
+M0628	Phone #
+M0629	Email Address

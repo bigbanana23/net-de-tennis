@@ -1,0 +1,18 @@
+wait 1900
+start
+wait 150
+up
+wait 60
+up
+wait 60
+up
+wait 60
+up
+wait 60
+a
+wait 200
+shot dlg
+right
+wait 30
+shot dlg2
+exit

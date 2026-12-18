@@ -1,0 +1,141 @@
+id	width	group	jp
+M0022	6	vmu: memory card / NET file messages	ＯＫ！
+M0023	6	vmu: memory card / NET file messages	処理中
+M0024	26	vmu: memory card / NET file messages	メモリーカードがありません
+M0025	26	vmu: memory card / NET file messages	フォーマットされていません
+M0026	28	vmu: memory card / NET file messages	メモリーカードがいっぱいです
+M0027	20	vmu: memory card / NET file messages	ファイルがありません
+M0028	18	vmu: memory card / NET file messages	ファイルがあります
+M0029	18	vmu: memory card / NET file messages	オープンできません
+M0030	14	vmu: memory card / NET file messages	作成できません
+M0031	22	vmu: memory card / NET file messages	実行ファイルがあります
+M0032	18	vmu: memory card / NET file messages	アクセスできません
+M0033	16	vmu: memory card / NET file messages	ベリファイエラー
+M0034	6	vmu: memory card / NET file messages	エラー
+M0035	28	vmu: memory card / NET file messages	フォーマットされていません。
+M0036	30	vmu: memory card / NET file messages	空きブロックが不足しています。
+M0037	18	vmu: memory card / NET file messages	ＮＥＴファイル ＝ 
+M0038	4	vmu: memory card / NET file messages	なし
+M0039	46	vmu: memory card / NET file messages	準備ができたらスタートボタンを押してください。
+M0040	30	vmu: memory card / NET file messages	正しくロードできませんでした。
+M0041	30	vmu: memory card / NET file messages	オートロードできませんでした。
+M0042	18	vmu: memory card / NET file messages	コントロールポート
+M0043	12	vmu: memory card / NET file messages	のファイルを
+M0044	22	vmu: memory card / NET file messages	オートロードしました。
+M0045	32	vmu: memory card / NET file messages	ＮＥＴファイルをロードしました。
+M0046	24	vmu: memory card / NET file messages	ＮＥＴファイル ＝ 　　　
+M0047	26	vmu: memory card / NET file messages	のデータが設定されました。
+M0048	46	vmu: memory card / NET file messages	使用している本体が登録時のものではありません。
+M0049	30	vmu: memory card / NET file messages	新たに登録しなおしてください。
+M0050	28	vmu: memory card / NET file messages	「通信対戦」モード終了まで　
+M0051	40	vmu: memory card / NET file messages	メモリーカードを絶対に抜かないで下さい。
+M0052	26	vmu: memory card / NET file messages	Ａボタンを押してください。
+M0053	6	vmu: memory card / NET file messages	Ａ－１
+M0054	6	vmu: memory card / NET file messages	Ａ－２
+M0055	6	vmu: memory card / NET file messages	Ｂ－１
+M0056	6	vmu: memory card / NET file messages	Ｂ－２
+M0057	6	vmu: memory card / NET file messages	Ｃ－１
+M0058	6	vmu: memory card / NET file messages	Ｃ－２
+M0059	6	vmu: memory card / NET file messages	Ｄ－１
+M0060	6	vmu: memory card / NET file messages	Ｄ－２
+M0061	28	vmu: memory card / NET file messages	セーブを行うには　ブロックの
+M0062	36	vmu: memory card / NET file messages	空きがあるメモリーカードが必要です。
+M0063	2	vmu: memory card / NET file messages	　
+M0064	44	vmu: memory card / NET file messages	このままゲームを始めるとセーブができません。
+M0065	30	vmu: memory card / NET file messages	ＮＥＴファイルをロードします。
+M0066	26	vmu: memory card / NET file messages	コントロールポート　　　に
+M0067	34	vmu: memory card / NET file messages	メモリーカードを接続してください。
+M0068	30	vmu: memory card / NET file messages	正しくロードできませんでした。
+M0069	24	unlock notices + network-mode notices	登録できたようだ・・・。
+M0070	4	unlock notices + network-mode notices	さん
+M0071	22	unlock notices + network-mode notices	吹き出し顔がふえました
+M0072	20	unlock notices + network-mode notices	隠しカラーが使えます
+M0073	20	unlock notices + network-mode notices	メロディーちゃん登場
+M0074	24	unlock notices + network-mode notices	ラケットタイプが選べます
+M0075	16	unlock notices + network-mode notices	犬をつけられます
+M0076	16	unlock notices + network-mode notices	通信対戦終了まで
+M0077	40	unlock notices + network-mode notices	メモリーカードを絶対に抜かないで下さい。
+M0078	36	unlock notices + network-mode notices	通信対戦には、ＮＥＴファイルもしくは
+M0079	48	unlock notices + network-mode notices	　ブロックの空きがあるメモリーカードが必要です。
+M0080	2	unlock notices + network-mode notices	　
+M0081	34	unlock notices + network-mode notices	くわしくは取扱説明書をご覧下さい。
+M0082	24	unlock notices + network-mode notices	通信対戦を終了しますか？
+M0083	12	unlock notices + network-mode notices	はい・いいえ
+M0084	10	unlock notices + network-mode notices	内サーバー
+M0085	10	unlock notices + network-mode notices	外サーバー
+M0086	4	unlock notices + network-mode notices	直結
+M0087	6	unlock notices + network-mode notices	１Ｐ側
+M0088	6	unlock notices + network-mode notices	２Ｐ側
+M0089	24	unlock notices + network-mode notices	ＫＤＤ回線で接続中・・・
+M0090	22	unlock notices + network-mode notices	しばらくお待ち下さい。
+M0091	38	unlock notices + network-mode notices	対戦中は電源を切ったりしないで下さい。
+M0092	10	modem status (debug-ish)	未オープン
+M0093	28	modem status (debug-ish)	オープンリクエスト後実行待ち
+M0094	10	modem status (debug-ish)	ダイヤル中
+M0095	10	modem status (debug-ish)	認証処理中
+M0096	12	modem status (debug-ish)	オープン完了
+M0097	18	modem status (debug-ish)	相手から切断された
+M0098	12	modem status (debug-ish)	処理を実行中
+M0099	14	modem status (debug-ish)	回線切断処理中
+M0100	8	modem status (debug-ish)	接続失敗
+M0101	4	modem status (debug-ish)	接続
+M0102	26	modem status (debug-ish)	相手とのコネクションに失敗
+M0103	12	modem status (debug-ish)	相手が話し中
+M0104	44	modem status (debug-ish)	リダイアル規制によってリダイアルできなかった
+M0105	34	modem status (debug-ish)	回線が抜けているか、外線発信が必要
+M0106	18	modem status (debug-ish)	電話がかかってきた
+M0107	8	modem status (debug-ish)	時間切れ
+M0108	34	modem status (debug-ish)	モデムが外れているか、故障している
+M0109	3	network: fees, ranking, record display	 円
+M0110	8	network: fees, ranking, record display	希望する
+M0111	10	network: fees, ranking, record display	希望しない
+M0112	16	network: fees, ranking, record display	%4d/%2d/%2d (　)
+M0113	11	network: fees, ranking, record display	 円／１ヶ月
+M0114	6	network: fees, ranking, record display	位 ／ 
+M0115	4	network: fees, ranking, record display	人中
+M0116	4	network: fees, ranking, record display	円／
+M0117	2	network: fees, ranking, record display	円
+M0118	4	network: fees, ranking, record display	位／
+M0119	2	network: fees, ranking, record display	戦
+M0120	2	network: fees, ranking, record display	勝
+M0121	2	network: fees, ranking, record display	敗
+M0122	5	network: fees, ranking, record display	円／ 
+M0123	13	network: fees, ranking, record display	9999時間 59分
+M0124	13	network: fees, ranking, record display	%4d時間 %2d分
+M0125	2	network: fees, ranking, record display	人
+M0126	5	network: fees, ranking, record display	%3d人
+M0127	4	network: fees, ranking, record display	協力
+M0128	15	network: fees, ranking, record display	%4d戦%4d勝%4d敗
+M0129	32	network: fees, ranking, record display	ただいま対戦相手を捜しています。
+M0130	22	network: fees, ranking, record display	しばらくお待ち下さい。
+M0131	36	network: fees, ranking, record display	協力ダブルス戦はランク計算されません
+M0132	12	network: fees, ranking, record display	協力ダブルス
+M0133	24	network: fees, ranking, record display	戦はランク計算されません
+M0134	18	network: fees, ranking, record display	ＲＡＮＫ　ＤＯＷＮ
+M0135	14	network: fees, ranking, record display	ＲＡＮＫ　ＵＰ
+M0136	4	network: fees, ranking, record display	さん
+M0139	42	network menu help / tournament rounds	ネットワークを利用した通信対戦が楽しめます
+M0140	26	network menu help / tournament rounds	インターネットに接続します
+M0141	24	network menu help / tournament rounds	メインメニューに戻ります
+M0142	2	network menu help / tournament rounds	日
+M0143	2	network menu help / tournament rounds	月
+M0144	2	network menu help / tournament rounds	火
+M0145	2	network menu help / tournament rounds	水
+M0146	2	network menu help / tournament rounds	木
+M0147	2	network menu help / tournament rounds	金
+M0148	2	network menu help / tournament rounds	土
+M0149	12	network menu help / tournament rounds	参加人数１人
+M0150	32	network menu help / tournament rounds	参加人数２人、パッド２個必要です
+M0151	6	network menu help / tournament rounds	１回戦
+M0152	6	network menu help / tournament rounds	２回戦
+M0153	6	network menu help / tournament rounds	３回戦
+M0154	6	network menu help / tournament rounds	４回戦
+M0155	6	network menu help / tournament rounds	５回戦
+M0156	6	network menu help / tournament rounds	６回戦
+M0157	6	network menu help / tournament rounds	７回戦
+M0158	6	network menu help / tournament rounds	８回戦
+M0159	6	network menu help / tournament rounds	９回戦
+M0160	6	network menu help / tournament rounds	最終戦
+M0627	14	network registration / connection dialogs	ハンドルネーム
+M0628	8	network registration / connection dialogs	電話番号
+M0629	14	network registration / connection dialogs	メールアドレス

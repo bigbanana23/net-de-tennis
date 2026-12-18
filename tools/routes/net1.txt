@@ -1,0 +1,43 @@
+wait 1900
+start
+wait 150
+up
+wait 60
+up
+wait 60
+up
+wait 60
+up
+wait 60
+a
+wait 200
+right
+wait 20
+a
+wait 200
+a
+wait 200
+down
+wait 60
+shot t1
+down
+wait 60
+shot t2
+down
+wait 60
+shot t3
+right
+wait 60
+shot t4
+left
+wait 30
+a
+wait 200
+shot t5
+a
+wait 200
+shot t6
+a
+wait 200
+shot t7
+exit

@@ -1,0 +1,141 @@
+id	width	group	jp
+M0770	38	network registration / connection dialogs	元のメモリーカードを接続してください。
+M0771	24	network registration / connection dialogs	正しくセーブされないので
+M0772	16	network registration / connection dialogs	先に進めません。
+M0773	20	network registration / connection dialogs	登録しませんでした。
+M0774	18	network registration / connection dialogs	はビジー状態です。
+M0775	34	network registration / connection dialogs	しばらくしてから再挑戦して下さい。
+M0776	30	network registration / connection dialogs	モデムからの応答がありません。
+M0777	24	network registration / connection dialogs	対戦者は切断されました。
+M0778	28	network registration / connection dialogs	この対戦は無効になりました。
+M0779	24	network registration / connection dialogs	ファイルをロードしました
+M0780	22	network registration / connection dialogs	ＮＥＴファイル      ＝
+M0781	24	network registration / connection dialogs	のデータが設定されました
+M0782	28	network registration / connection dialogs	入室条件を満たしていません。
+M0783	26	network registration / connection dialogs	この対戦ルームは満員です。
+M0784	22	network registration / connection dialogs	接続できませんでした。
+M0785	26	network registration / connection dialogs	２人協力ｖｓＣＰＵ対戦では
+M0786	16	network registration / connection dialogs	再接続しますか？
+M0787	36	network registration / connection dialogs	何らかの原因で接続できませんでした。
+M0788	18	network registration / connection dialogs	カプコンサーバーが
+M0789	28	network registration / connection dialogs	混雑しているかもしれません。
+M0790	30	network registration / connection dialogs	カプコンサーバーに接続中・・・
+M0791	22	network registration / connection dialogs	回線が混雑しています。
+M0792	26	network registration / connection dialogs	次の番号でかけ直しますか？
+M0793	30	network registration / connection dialogs	電話番号が登録されていません。
+M0794	28	network registration / connection dialogs	前回の戦いのリプレイデータを
+M0795	26	network registration / connection dialogs	ファイルにセーブしますか？
+M0796	22	network registration / connection dialogs	セーブを終了しますか？
+M0797	16	network registration / connection dialogs	上書きしますか？
+M0798	22	network registration / connection dialogs	新規でセーブしますか？
+M0799	36	network registration / connection dialogs	Ａ－１にささっているメモリーカードに
+M0800	32	network registration / connection dialogs	ＮＥＴファイルを新規作成します。
+M0801	16	network registration / connection dialogs	よろしいですか？
+M0802	36	network registration / connection dialogs	は現在、この対戦ルームにはいません。
+M0803	24	network registration / connection dialogs	モデムがみつかりません。
+M0804	38	network registration / connection dialogs	ログインパスワードが入力されてません。
+M0805	20	network registration / connection dialogs	登録を中止しますか？
+M0806	22	network registration / connection dialogs	通信対戦を終了します。
+M0807	16	network registration / connection dialogs	ダブルス対戦には
+M0808	28	network registration / connection dialogs	コントローラが２つ必要です。
+M0809	22	network registration / connection dialogs	ルームから退出します。
+M0810	18	network registration / connection dialogs	セーブできません。
+M0811	22	network registration / connection dialogs	ネットワークモードでは
+M0812	24	network registration / connection dialogs	セーブしていないデータが
+M0813	24	network registration / connection dialogs	失われることがあります。
+M0814	22	network registration / connection dialogs	ここでセーブしますか？
+M0815	16	network registration / connection dialogs	協力ダブルス戦は
+M0911	26	debug menu descriptions	デバッグ情報を表示させます
+M0912	18	debug menu descriptions	処理棒を表示します
+M0913	24	debug menu descriptions	システムでスローにします
+M0914	20	debug menu descriptions	スローの段階ビット０
+M0915	20	debug menu descriptions	スローの段階ビット１
+M0916	20	debug menu descriptions	スローの段階ビット２
+M0917	20	debug menu descriptions	スローの段階ビット３
+M0918	24	debug menu descriptions	無理やり処理落ちさせます
+M0919	30	debug menu descriptions	ストリームが鳴るようになります
+M0920	28	debug menu descriptions	デモ取りするときに使用します
+M0921	38	debug menu descriptions	デモ取りするときのＲＡＭ再生モードです
+M0922	28	debug menu descriptions	ゲームタイマーを停止させます
+M0923	26	debug menu descriptions	ゲームタイマーを０にします
+M0924	54	debug menu descriptions	ボールのスピード（１Ｐのデータ）：２Ｐの上下左右で操作
+M0925	28	debug menu descriptions	コックピット類を表示しません
+M0926	22	debug menu descriptions	ステージを表示しません
+M0927	28	debug menu descriptions	ＩＮの判定をするエリアを表示
+M0928	26	debug menu descriptions	ＥＦＦＥＣＴを表示しません
+M0929	32	debug menu descriptions	ショットのねらいが最強になります
+M0930	38	debug menu descriptions	ショットの標的を表示します（１Ｐのみ）
+M0931	64	debug menu descriptions	３ＰのＸでボールを強制的に固定。レバーで操作。もう一回Ｘで解除。
+M0932	10	debug menu descriptions	観戦モード
+M0933	26	debug menu descriptions	各ＯＢＪの中心を表示します
+M0934	20	debug menu descriptions	ボールの狙ってる場所
+M0935	14	debug menu descriptions	メロディちゃん
+M0936	10	debug menu descriptions	犬選択可能
+M0937	16	debug menu descriptions	ラケット選択可能
+M0938	14	debug menu descriptions	隠し色オープン
+M0939	14	debug menu descriptions	隠し顔オープン
+M0940	26	debug menu descriptions	通信サーバータイプ 0=LOCAL
+M0941	12	debug menu descriptions	壁紙をはがす
+M0942	10	debug menu descriptions	ポーズ表示
+M0943	16	debug menu descriptions	スコアボード表示
+M0944	12	debug menu descriptions	ふきだし表示
+M0945	20	debug menu descriptions	プレーヤーテスト表示
+M0946	14	debug menu descriptions	テクスチャ表示
+M0947	14	debug menu descriptions	サウンドテスト
+M0948	10	debug menu descriptions	ＥＤＩＴ１
+M0949	10	debug menu descriptions	ＥＤＩＴ２
+M0950	26	misc system	コントローラが抜けているか
+M0951	6	misc system	または
+M0952	26	misc system	メモリーカードの認識中です
+M0953	28	misc system	２０秒以内に選択してください
+M0954	18	misc system	残り　　　　　　秒
+M0955	256	misc system	※※※※※※※※※※※※※※※※※※※※※※※※※※※※※※※※　！”＃＄％＆’（）＊＋，－．／０１２３４５６７８９：；＜＝＞？＠ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺ［￥］＾＿‘ａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒｓｔｕｖｗｘｙｚ｛｜｝～・
+M0956	6	character names, balloon setup	ヒカル
+M0957	10	character names, balloon setup	フェンミン
+M0958	6	character names, balloon setup	ルイス
+M0959	8	character names, balloon setup	カンポル
+M0960	6	character names, balloon setup	ジーマ
+M0961	10	character names, balloon setup	ランファン
+M0962	4	character names, balloon setup	ユン
+M0963	8	character names, balloon setup	エリシア
+M0964	8	character names, balloon setup	ジェーン
+M0965	8	character names, balloon setup	エリコフ
+M0966	8	character names, balloon setup	ナタリー
+M0967	8	character names, balloon setup	グラフト
+M0968	10	character names, balloon setup	アムリッタ
+M0969	10	character names, balloon setup	マルチネル
+M0970	6	character names, balloon setup	バッジ
+M0971	8	character names, balloon setup	キャリー
+M0972	10	character names, balloon setup	メロディー
+M0973	2	character names, balloon setup	２
+M0974	10	character names, balloon setup	ＥＤＩＴ１
+M0975	10	character names, balloon setup	ＥＤＩＴ２
+M0976	6	character names, balloon setup	？？？
+M0977	14	character names, balloon setup	<< ランダム >>
+M0978	26	character names, balloon setup	タイプを選択してください。
+M0979	26	character names, balloon setup	セリフを選択してください。
+M0980	10	balloon quips (speech bubbles)	やったぜ！
+M0981	14	balloon quips (speech bubbles)	見たかこの力！
+M0982	22	balloon quips (speech bubbles)	へへんっ、まいったか！
+M0983	12	balloon quips (speech bubbles)	楽勝！楽勝！
+M0984	8	balloon quips (speech bubbles)	あれっ？
+M0985	12	balloon quips (speech bubbles)	会心の一打！
+M0986	18	balloon quips (speech bubbles)	僕には勝てないよ！
+M0987	16	balloon quips (speech bubbles)	オレって強いなー
+M0988	18	balloon quips (speech bubbles)	テニスをなめるな！
+M0989	19	balloon quips (speech bubbles)	ふー、危なかった･･･
+M0990	22	balloon quips (speech bubbles)	もうっ、本気出してよ＜
+M0991	12	balloon quips (speech bubbles)	＃ショット！
+M0992	20	balloon quips (speech bubbles)	ミ、ミ、ミラクルだ！
+M0993	12	balloon quips (speech bubbles)	よっしゃー！
+M0994	16	balloon quips (speech bubbles)	根性の無い奴め！
+M0995	12	balloon quips (speech bubbles)	お前、強いな
+M0996	22	balloon quips (speech bubbles)	見たか！この離れわざ！
+M0997	20	balloon quips (speech bubbles)	力こそが正義なのだ！
+M0998	16	balloon quips (speech bubbles)	グレートっすよ！
+M0999	10	balloon quips (speech bubbles)	オラオラ！
+M1000	8	balloon quips (speech bubbles)	くそっ！
+M1001	8	balloon quips (speech bubbles)	なにィ！
+M1002	14	balloon quips (speech bubbles)	チキショー！！
+M1003	10	balloon quips (speech bubbles)	マジかよ！
+M1004	16	balloon quips (speech bubbles)	冗談じゃないよ！
