@@ -1,0 +1,186 @@
+{
+ "ADX@000000": {
+  "file": "ADX",
+  "off": 0,
+  "w": 512,
+  "h": 512,
+  "fmt": "565",
+  "dump": "78ff3988.png"
+ },
+ "CAPLOGO@000000": {
+  "file": "CAPLOGO",
+  "off": 0,
+  "w": 512,
+  "h": 512,
+  "fmt": "565",
+  "dump": "43169425.png"
+ },
+ "GAME@040000": {
+  "file": "GAME",
+  "off": 262144,
+  "w": 256,
+  "h": 256,
+  "fmt": "4444",
+  "dump": "246b3e68.png"
+ },
+ "GAME@060000": {
+  "file": "GAME",
+  "off": 393216,
+  "w": 256,
+  "h": 256,
+  "fmt": "4444",
+  "dump": "8d1455a2.png"
+ },
+ "KABEGAMI@000000": {
+  "file": "KABEGAMI",
+  "off": 0,
+  "w": 256,
+  "h": 256,
+  "fmt": "565",
+  "dump": "2c5e00bf.png"
+ },
+ "KABEGAMI@040000": {
+  "file": "KABEGAMI",
+  "off": 262144,
+  "w": 256,
+  "h": 256,
+  "fmt": "565",
+  "dump": "616cd94.png"
+ },
+ "KABEGAMI@060000": {
+  "file": "KABEGAMI",
+  "off": 393216,
+  "w": 256,
+  "h": 256,
+  "fmt": "565",
+  "dump": "20b5d8df.png"
+ },
+ "LICENSE@000000": {
+  "file": "LICENSE",
+  "off": 0,
+  "w": 256,
+  "h": 256,
+  "fmt": "4444",
+  "dump": "117b85a0.png"
+ },
+ "MELODY@000000": {
+  "file": "MELODY",
+  "off": 0,
+  "w": 512,
+  "h": 512,
+  "fmt": "1555",
+  "dump": "4e701b91.png"
+ },
+ "MELODY@080000": {
+  "file": "MELODY",
+  "off": 524288,
+  "w": 256,
+  "h": 256,
+  "fmt": "1555",
+  "dump": "32bdcf11.png"
+ },
+ "NETWK_0@020000": {
+  "file": "NETWK_0",
+  "off": 131072,
+  "w": 256,
+  "h": 256,
+  "fmt": "4444",
+  "dump": "8e0590ae.png"
+ },
+ "NETWK_B@0A0000": {
+  "file": "NETWK_B",
+  "off": 655360,
+  "w": 256,
+  "h": 256,
+  "fmt": "1555",
+  "dump": "773edca2.png"
+ },
+ "NET_1@000000": {
+  "file": "NET_1",
+  "off": 0,
+  "w": 512,
+  "h": 512,
+  "fmt": "1555",
+  "dump": "de871389.png"
+ },
+ "PERI@000000": {
+  "file": "PERI",
+  "off": 0,
+  "w": 512,
+  "h": 512,
+  "fmt": "4444",
+  "dump": "34d98067.png"
+ },
+ "PLPARAM@000000": {
+  "file": "PLPARAM",
+  "off": 0,
+  "w": 256,
+  "h": 256,
+  "fmt": "4444",
+  "dump": "a2384d22.png"
+ },
+ "PLSEL@000000": {
+  "file": "PLSEL",
+  "off": 0,
+  "w": 256,
+  "h": 256,
+  "fmt": "1555",
+  "dump": "51cb77bd.png"
+ },
+ "SELECT@020000": {
+  "file": "SELECT",
+  "off": 131072,
+  "w": 512,
+  "h": 512,
+  "fmt": "4444",
+  "dump": "78b3ee91.png"
+ },
+ "SELECT@0A0000": {
+  "file": "SELECT",
+  "off": 655360,
+  "w": 256,
+  "h": 256,
+  "fmt": "4444",
+  "dump": "80de3929.png"
+ },
+ "SELECT@0C0000": {
+  "file": "SELECT",
+  "off": 786432,
+  "w": 512,
+  "h": 512,
+  "fmt": "4444",
+  "dump": "1ef1800c.png"
+ },
+ "TITLE@000000": {
+  "file": "TITLE",
+  "off": 0,
+  "w": 512,
+  "h": 512,
+  "fmt": "1555",
+  "dump": "72279508.png"
+ },
+ "TITLE@080000": {
+  "file": "TITLE",
+  "off": 524288,
+  "w": 256,
+  "h": 256,
+  "fmt": "4444",
+  "dump": "244d4f5.png"
+ },
+ "T_3@000000": {
+  "file": "T_3",
+  "off": 0,
+  "w": 512,
+  "h": 512,
+  "fmt": "565",
+  "dump": "90c53280.png"
+ },
+ "WARN_MSG@000000": {
+  "file": "WARN_MSG",
+  "off": 0,
+  "w": 512,
+  "h": 512,
+  "fmt": "565",
+  "dump": "7fcba7df.png"
+ }
+}

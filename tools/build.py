@@ -13,6 +13,24 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import gdrom, textins
 
 
+FILE_TABLE = 0x117A2C - 0x10000   # 1ST_READ offset of the 0x2C-byte file entries
+
+
+def fix_file_table(exe, fname, data):
+    """The loader (0x8C010ACC) checks the file's first u32 against entry+8; keep entry+4 = size
+    rounded to 0x20 as the original does."""
+    import struct
+    key = fname.lower().encode()
+    for i in range(64):
+        e = FILE_TABLE + i * 0x2C
+        name = bytes(exe[e + 0x1C:e + 0x2C]).split(b'\0')[0]
+        if name == key:
+            struct.pack_into('<I', exe, e + 4, (len(data) + 0x1F) & ~0x1F)
+            struct.pack_into('<I', exe, e + 8, struct.unpack_from('<I', data, 0)[0])
+            return
+    raise SystemExit('file table: %s not found' % fname)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--no-gfx', action='store_true')
@@ -35,14 +53,15 @@ def main():
             sys.exit(1)
     import asmpatch
     exe = asmpatch.apply(exe)
-    open('build/disc/1ST_READ.BIN', 'wb').write(exe)
-    repl['1ST_READ.BIN'] = bytes(exe)
 
     if not a.no_gfx and os.path.isdir('gfx/out'):
         for f in sorted(os.listdir('gfx/out')):
             data = open(os.path.join('gfx/out', f), 'rb').read()
             repl[f] = data
+            fix_file_table(exe, f, data)
             print('gfx:', f, len(data))
+    open('build/disc/1ST_READ.BIN', 'wb').write(exe)
+    repl['1ST_READ.BIN'] = bytes(exe)
     extra = os.path.join('build', 'extra_files.json')
     if os.path.exists('assets/disc'):
         for dp, dn, fn in os.walk('assets/disc'):

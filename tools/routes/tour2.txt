@@ -1,0 +1,80 @@
+# main menu: Original Character, Game Options, Save/Load screens
+wait 1900
+start
+wait 150
+down
+wait 60
+shot m_orig
+a
+wait 180
+shot orig1
+a
+wait 120
+shot orig2
+down
+wait 40
+shot orig3
+a
+wait 120
+shot orig4
+b
+wait 90
+b
+wait 90
+b
+wait 90
+b
+wait 120
+shot back1
+down
+wait 60
+shot m_opt
+a
+wait 180
+shot opt1
+down
+wait 40
+shot opt2
+down
+wait 40
+shot opt3
+down
+wait 40
+shot opt4
+down
+wait 40
+shot opt5
+down
+wait 40
+shot opt6
+down
+wait 40
+shot opt7
+a
+wait 120
+shot opt8
+b
+wait 90
+b
+wait 90
+b
+wait 120
+shot back2
+down
+wait 60
+shot m_save
+a
+wait 180
+shot save1
+down
+wait 40
+shot save2
+a
+wait 120
+shot save3
+b
+wait 90
+b
+wait 90
+shot back3
+exit

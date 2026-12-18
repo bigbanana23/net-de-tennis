@@ -20,7 +20,7 @@ Exit code 0 ok, 3 smoke fail (all shots black/identical), 124 timeout.
 import argparse, ctypes, ctypes.wintypes as wt, os, subprocess, sys, time, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FLY = os.path.join(ROOT, 'tools', 'flycast')
+FLY = os.environ.get('FLYCAST_DIR') or os.path.join(ROOT, 'tools', 'flycast')
 
 BTN = {'c': 0x1, 'b': 0x2, 'a': 0x4, 'start': 0x8, 'up': 0x10, 'down': 0x20, 'left': 0x40,
        'right': 0x80, 'z': 0x100, 'y': 0x200, 'x': 0x400, 'd': 0x800,

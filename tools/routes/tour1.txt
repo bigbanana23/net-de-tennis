@@ -1,0 +1,45 @@
+# main menu -> each mode, shots of every screen (for texture dumps + QA)
+wait 1900
+start
+wait 150
+# Exhibition -> mode select
+a
+wait 150
+shot exh_mode
+down
+wait 40
+shot exh_mode2
+a
+wait 150
+shot exh_next
+a
+wait 150
+shot exh_next2
+a
+wait 150
+shot exh_next3
+a
+wait 200
+shot exh_next4
+a
+wait 200
+shot exh_next5
+start
+wait 120
+shot exh_pause
+b
+wait 60
+b
+wait 60
+b
+wait 60
+b
+wait 60
+b
+wait 60
+b
+wait 60
+b
+wait 100
+shot back
+exit
