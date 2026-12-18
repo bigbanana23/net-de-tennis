@@ -2,7 +2,7 @@
  {"tex": 0, "find": [0, 60, 334, 34], "text": "ORIGINAL CHARACTER", "style": "shadow", "font": "ariblk", "size": 16, "fill": "#f8f080", "fill2": "#f070a8", "grad": "h", "shadow": "#202898", "shadow_off": [2, 2]},
  {"tex": 0, "box": [339, 2, 162, 25], "text": "Appearance", "style": "plain", "font": "segoeb", "size": 15, "fill": "#ffbbcc"},
  {"tex": 0, "box": [338, 30, 163, 25], "text": "Abilities", "style": "plain", "font": "segoeb", "size": 15, "fill": "#bbffbb"},
- {"tex": 0, "box": [338, 59, 44, 22], "text": "Name", "style": "plain", "font": "segoeb", "size": 12},
+ {"tex": 0, "box": [338, 59, 44, 22], "text": "Name", "align": "left", "style": "plain", "font": "segoeb", "size": 12},
  {"tex": 0, "box": [347, 101, 45, 22], "text": "Select", "style": "plain", "font": "segoeb", "size": 11},
  {"tex": 0, "box": [439, 101, 46, 23], "text": "OK", "style": "plain", "font": "segoeb", "size": 13},
  {"tex": 0, "box": [344, 132, 45, 23], "text": "Back", "style": "plain", "font": "segoeb", "size": 12},
