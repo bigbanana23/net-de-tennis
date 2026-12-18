@@ -1,0 +1,17 @@
+{"edits": [
+ {"tex": 0, "find": [20, 0, 492, 24], "text": "Balloons can only be used in Network Battles.", "style": "plain", "font": "segoesb", "size": 13, "fill": "#e8f8f8"},
+ {"tex": 0, "find": [20, 24, 470, 19], "text": "Set them under Game Options > Network Battle Balloons.", "style": "plain", "font": "segoesb", "size": 13, "fill": "#e8f8f8"},
+ {"tex": 0, "find": [0, 48, 72, 26], "text": "Type", "style": "plain", "font": "segoeb", "size": 12},
+ {"tex": 0, "find": [392, 48, 84, 26], "text": "Back", "style": "plain", "font": "segoesb", "size": 13, "fill": "#e8f8f8"},
+ {"tex": 0, "find": [16, 96, 58, 26], "text": "Move", "style": "plain", "font": "segoeb", "size": 12},
+ {"tex": 0, "find": [74, 96, 70, 26], "text": "Balloon", "style": "plain", "font": "segoeb", "size": 12},
+ {"tex": 0, "find": [144, 96, 90, 26], "text": "Shot", "style": "plain", "font": "segoeb", "size": 12},
+ {"tex": 0, "find": [244, 96, 60, 26], "text": "Lob", "style": "plain", "font": "segoeb", "size": 12},
+ {"tex": 0, "find": [310, 84, 180, 38], "text": "BUTTON CONFIG", "style": "shadow", "font": "ariblk", "size": 15, "fill": "#f8f080", "fill2": "#f070a8", "grad": "h", "shadow": "#202898", "shadow_off": [2, 2]},
+ {"tex": 0, "find": [0, 120, 420, 23], "text": "Balloons can only be used in Network Battles.", "style": "plain", "font": "segoesb", "size": 13, "fill": "#e8f8f8"},
+ {"tex": 0, "find": [0, 144, 420, 18], "text": "Ports C and D cannot be used in Network Battles.", "style": "plain", "font": "segoesb", "size": 13, "fill": "#e8f8f8"},
+ {"tex": 0, "find": [0, 163, 230, 27], "text": "Arcade Stick: Type", "style": "plain", "font": "segoeb", "size": 12},
+ {"tex": 0, "find": [0, 189, 214, 22], "text": "DC Controller: Type", "style": "plain", "font": "segoeb", "size": 11, "dy": -1},
+ {"tex": 0, "find": [0, 212, 210, 36], "text": "BALLOON SETTINGS", "style": "shadow", "font": "ariblk", "size": 15, "fill": "#f8f080", "fill2": "#f070a8", "grad": "h", "shadow": "#202898", "shadow_off": [2, 2]},
+ {"tex": 0, "find": [376, 212, 60, 30], "text": "OK", "style": "plain", "font": "segoesb", "size": 13, "fill": "#e8f8f8"}
+]}

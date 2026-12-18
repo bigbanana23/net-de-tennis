@@ -219,10 +219,11 @@ def tight_box(a, region, thr=40, pad=1):
 
 def apply_edits(sheet, edits):
     a = np.array(sheet)
+    a0 = a.copy()      # find boxes are measured on the original pixels, not on earlier edits
     for e in edits:
         if 'find' in e:
             e = dict(e)
-            e['box'] = tight_box(a, e['find'], e.get('thr', 40), e.get('pad', 1))
+            e['box'] = tight_box(a0, e['find'], e.get('thr', 40), e.get('pad', 1))
             if 'grow' in e:
                 g = e['grow']
                 b = e['box']

@@ -1,0 +1,5 @@
+{"edits": [
+ {"tex": 0, "box": [265, 6, 222, 27], "text": "SAVE / LOAD", "style": "shadow", "font": "ariblk", "size": 16, "fill": "#f8f080", "fill2": "#f070a8", "grad": "h", "shadow": "#202898", "shadow_off": [2, 2]},
+ {"tex": 0, "box": [266, 97, 61, 21], "text": "Save", "style": "plain", "font": "segoeb", "size": 12},
+ {"tex": 0, "box": [344, 98, 57, 20], "text": "Load", "style": "plain", "font": "segoeb", "size": 12}
+]}
