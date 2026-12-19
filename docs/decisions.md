@@ -4,7 +4,11 @@ The user pre-approved all work ("full approval to do everything you can"). Where
 
 - **Names**: the official romanizations where known (see glossary.md); no honorifics (さん dropped).
 - **Graphics text**: everything translated except the title logo "ねっと de テニス" (kept as the game's brand art), the kana soft-keyboard glyphs (players may still type Japanese), and art that is already English (PRESS START, SPIN/POWER labels, country names).
-- **Label fitting**: English is drawn inside the original label's rectangle, because the game draws each label with its own exact UV rectangle. Labels the game anchors at their left edge (option rows) are left-aligned. Everything else is centred.
+- **One font per screen** (user ruling): English is never shrunk to fit the Japanese rectangle. Each screen uses one body font and size, and one title style. Where a label is too long, the sprite record in 1ST_READ is widened or moved to free texture space (gfx/edits "sprite" + tools/spritepatch.py). If that isn't possible (network cells packed into a 128x32 grid), the English is reworded shorter. Fonts used:
+  - Menus (Game Options, Balloon/Button Config, Original Character, Save/Load): Segoe UI Bold 13. Titles in Arial Black 17, centred on their own width by an asm shim.
+  - Network buttons and captions: Impact 14, titles Impact 16. This matches the game's own English art ("HERE COMES A NEW CHALLENGER"), so the original OPTION/EXIT/SEARCH art is redrawn in Impact too.
+  - NETWORK menu: Arial Black 17, matching the original EXIT.
+- **Label alignment**: labels the game anchors at one edge are aligned to that edge: option rows left, Original Character rows right (against the colon). Everything else is centred.
 - **Units dropped**: the "セット"/"ゲーム" unit sprites after the option values are blanked, not translated, because the value is shared between singular and plural ("1 Sets" would be wrong).
 - **Yes/No**: the dialog splits on '・' and highlights fixed widths, so the strings are "Yes・  No  ". The '・' glyph is blanked in the font (tools/fontpatch.py).
 - **Online play**: Capcom's server is emulated (server/). The original battle link was a modem call between the consoles (KDD). Flycast's modem only supports PPP, so the link is patched to run over the existing lobby TCP connection, with the server relaying the bytes (tools/asmpatch.py; see docs/re/protocol.md).

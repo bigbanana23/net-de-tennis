@@ -1,0 +1,29 @@
+# Game Options with the Sets / Games rows selected (value centred between the arrows)
+wait 1900
+start
+wait 200
+down
+wait 90
+down
+wait 90
+down
+wait 90
+a
+wait 240
+shot gopt
+down
+wait 90
+shot sets_cpu
+down
+wait 90
+shot sets_pl
+down
+wait 90
+shot games_cpu
+down
+wait 90
+shot games_pl
+left
+wait 90
+shot games_pl_left
+exit

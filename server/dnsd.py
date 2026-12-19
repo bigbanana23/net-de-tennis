@@ -40,12 +40,18 @@ def serve(listen, port, ip, upstream, overrides, log=print):
     s.bind((listen, port))
     log('[dns] listening on %s:%d, game hosts -> %s' % (listen, port, ip))
     while True:
-        pkt, addr = s.recvfrom(1500)
+        try:
+            pkt, addr = s.recvfrom(1500)
+        except OSError as e:          # Windows reports ICMP port-unreachable as WSAECONNRESET
+            log('[dns] recv error %s' % e)
+            continue
         try:
             qname, off = parse_qname(pkt, 12)
             qtype = struct.unpack_from('>H', pkt, off)[0]
         except Exception:
+            log('[dns] unparsable packet from %s: %s' % (addr[0], pkt[:64].hex()))
             continue
+        log('[dns] query %s type %d from %s' % (qname, qtype, addr[0]))
         if qname in overrides and qtype == 1:
             log('[dns] %s -> %s (for %s)' % (qname, overrides[qname], addr[0]))
             s.sendto(answer(pkt, overrides[qname]), addr)

@@ -1,0 +1,64 @@
+# sprite log (build --spritelog): main menu, Original Character (+appearance), Save/Load
+wait 1900
+start
+wait 240
+shot menu
+dump 0x8C180000 0x40000 mem06
+dump 0x8CCC0000 0x40000 mel0
+dump 0x8CD00000 0x40000 mel1
+dump 0x8CD40000 0x40000 mel2
+dump 0x8CD80000 0x40000 mel3
+down
+wait 90
+down
+wait 90
+a
+wait 240
+shot org
+dump 0x8C180000 0x40000 orm06
+dump 0x8CCC0000 0x40000 orl0
+dump 0x8CD00000 0x40000 orl1
+dump 0x8CD40000 0x40000 orl2
+dump 0x8CD80000 0x40000 orl3
+down
+wait 90
+down
+wait 90
+a
+wait 240
+shot look
+dump 0x8C180000 0x40000 lom06
+dump 0x8CCC0000 0x40000 lol0
+dump 0x8CD00000 0x40000 lol1
+dump 0x8CD40000 0x40000 lol2
+dump 0x8CD80000 0x40000 lol3
+b
+wait 240
+down
+wait 90
+a
+wait 240
+shot abil
+dump 0x8C180000 0x40000 abm06
+dump 0x8CCC0000 0x40000 abl0
+dump 0x8CD00000 0x40000 abl1
+dump 0x8CD40000 0x40000 abl2
+dump 0x8CD80000 0x40000 abl3
+b
+wait 240
+b
+wait 240
+shot back
+down
+wait 90
+down
+wait 90
+a
+wait 240
+shot peri
+dump 0x8C180000 0x40000 pem06
+dump 0x8CCC0000 0x40000 pel0
+dump 0x8CD00000 0x40000 pel1
+dump 0x8CD40000 0x40000 pel2
+dump 0x8CD80000 0x40000 pel3
+exit

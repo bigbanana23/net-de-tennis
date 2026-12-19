@@ -80,7 +80,7 @@ All lengths are total packet length. "uid" = 6-byte Capcom/user ID from save+0x7
 | 7004 | 0x8C01D01A | 4 | p0=1 | ROOM SUU PLEASE! | after 6001 ok / after 6302 |
 | 7005 | 0x8C01CFB6 | 4 | p0=plaza 1..3 (obj[0x3E5B]+1) | | enter plaza (state 8, plaza switch L/R) |
 | 7007 | 0x8C01CFEA | 3 | – | | leave plaza / room list / cancel |
-| 7101 | 0x8C01D07C | 57 | p0-5 = console individual ID (obj+0x4B8); p6-53 = 48 bytes obj+0x320 **[?] system/flash id block** | IndividualID SEND | on 6101 |
+| 7101 | 0x8C01D07C | 57 | p0-5 = console individual ID (obj+0x4B8); p6-53 = 48 bytes obj+0x320 = the user's e-mail address, NUL-padded (seen in Flycast) | IndividualID SEND | on 6101 |
 | 7102 | 0x8C01D0DC | 4 | p0 = 7 (game code) | GAME CODE SEND | on 6102 |
 | 7103 | 0x8C01D11C | 17 | p0-13 = battle code obj+0x3CF8 (14 B), or `"**************"` if obj[0x3CF8]==0 | BATTLE CODE SEND | on 6103 (re-login after a battle) |
 | 7106 | 0x8C01D1A4 | 10 | p0-5 uid, p6 = '%' (mode 1/3) or '#' (mode 2); mode 0 (new registration): p0-6 = `"*******"` | USER ID SEND | on 6106 |
@@ -103,7 +103,7 @@ All lengths are total packet length. "uid" = 6-byte Capcom/user ID from save+0x7
 | 7401 | 0x8C01D9C4 | 5 | room number LE16 | ROOM INFO PLEASE! | room list, per room |
 | 7403 | 0x8C01DA40 | 5 | room id LE16 | | after 6301 success (subscribe to room) **[likely]** |
 | 7406 | 0x8C01DAC0 | 5 | room id LE16 (min 1) | | after 6507 in tournament/plaza-1 path |
-| 7501 | 0x8C01DBD2 | 3 | – | | room menu option (obj[0x3E60]=1) **[?] start auto-match in room** |
+| 7501 | 0x8C01DBD2 | 3 | – | | AUTO MATCH in a Battle Room (state 13, obj[0x3E60]=1); answered by 6501 |
 | 7502 | 0x8C01DC02 | 3 | – | | state 17 (search request A) |
 | 7503 | 0x8C01DC32 | 3 | – | | state 18 (search request B) |
 | 7504 | 0x8C01DCBC | 3 | – | | cancel search (states 17/18/20) |
@@ -140,11 +140,11 @@ accumulated from the stats.
 
 | off | src | meaning |
 |---|---|---|
-| p0 | obj[0x3E2C] | result code (3 = aborted/disconnected; others set by the battle code **[?]** 0=?,1=win,2=lose) |
-| p1 | obj[0x3AA8] | (low byte) |
-| p2 | obj[0x3AAA] | stat a (low byte) |
-| p3 | obj[0x3AAC] | stat b |
-| p4 | obj[0x3AAE] | stat c |
+| p0 | obj[0x3E2C] | result code: 0 = match finished, 3 = aborted/disconnected |
+| p1 | obj[0x3AA8] | games (matches) played this session |
+| p2 | obj[0x3AAA] | this player's losses **[sure, tested]** |
+| p3 | obj[0x3AAC] | this player's wins **[sure, tested]** (winner sent 00 01 00 01 00, loser 00 01 01 00 00) |
+| p4 | obj[0x3AAE] | draws **[likely]** |
 | p5-8 | long obj[0x3E34] | **big-endian** 32-bit |
 | p9-10 | long obj[0x3E30] low 16, LE | frames in battle (incremented each battle frame by 0x8C018D5C) |
 | p11 | obj[0x3E38] | |
@@ -204,14 +204,14 @@ Parsers are leaf functions reading 0x0C239D60 (p0 = first payload byte).
 | 6502 | 0x8C01CF54 (p0) | p0 result | state 17 (after 7502): found → 7601 → 0x8C01BD2C (state 19) |
 | 6503 | 0x8C01CF6C (p0) | p0 result | state 18 (after 7503): same |
 | 6504 | (p0) | | states 17/18: search failed/timeout ("No suitable opponent…") **[likely]** |
-| 6501 | (p0) | | state 20 **[?]** |
+| 6501 | 0x8C01CEE8 (p0) | p0: **1 = opponent found** → send 7601, match setup as in state 19 (auto-match sub-states 0x8C023B9C table: 1 0x8C023002 wait 6501, 3 0x8C023222 6601-6604, 4 0x8C023348 confirm → 7701, 5 6701, 6 0x8C023490 6406/6702/6606/6703); 0/3 → retry state (60 f); 2 → sub 8 (no opponent) **[likely]** | in-room AUTO MATCH (after 7501). Chat 6B01 is still handled while waiting |
 | 6601 | 0x8C01CCF6 | opponent uid 6 → obj+0x3B52 | state 19: send 7602 |
 | 6602 | 0x8C01CD06 | [n][handle] → obj+0x3B5A | send 7603 |
 | 6603 | 0x8C01CD40 | obj[0x3BEC]=p0 (opponent rank **[?]**) | send 7604 |
 | 6604 | 0x8C01CD50 | obj+0x3BF0/F2/F4 ← 3×LE16 (opponent W/L/D) | opponent info complete → confirm screen (0x8C022CC4), 600-frame timer obj[0x557E] |
 | 6701 | 0x8C01CDBC (returns LE16 p0-1) | **role → obj[0x0A50]**: 0 = caller (dials), ≠0 = answerer | send 7507 |
 | 6507 | 0x8C01CF24 (p0) | | if (tournament: obj[0x3E5F]==13 or prev state 13) send 7406(room); else ignored |
-| 6406 | 0x8C01CDD8 | obj+0x3AA6 ← p0-1; [n][opponent config] → obj+0x3BFC, obj[0x3CF6]=n | 0x8C01BDAC copies to game settings 0x0C1B3F04 (rules / court / sets); send 7702 |
+| 6406 | 0x8C01CDD8 | obj+0x3AA6 ← p0-1 (room id, LE16); [n][opponent config] → obj+0x3BFC, obj[0x3CF6]=n | applied at once by 0x8C01BDAC: cfg[0..5] → settings 0x0C1B3F04 +91,+93,+132,+131,+133,+134 (0 → 85); cfg[16..19] → +128,+129,+130,+135. Match init (0x8C0312D2) copies +128/+129/+130/+134 to the match struct (*0x0C1B4004) +17/+18/+16/+30. Send 7702. Tested (capcomd `--rules 1,2`): accepted, but the set was still 6 games, so these bytes are not the set/game count |
 | 6702 | 0x8C01CE24 | battle code 14 B → obj+0x3CF8 and save+0x740 (0x0C237A1C) | send 7606. Chars 6..13 of the battle code are parsed as a number (0x0C0F2224) into the **shared RNG seed 0x0C23A894** at battle start — both consoles must get the same code |
 | 6606 | 0x8C01CE48 | [n][data] → obj+0x3D06, decoded by 0x0C01C038 (game params) | role 0: send 7703 (wait 6703); role ≠0: **start battle now** (0x8C01BE98) |
 | 6703 | 0x8C01CE74 | [n][string] → obj+0x3E00 = **phone number to dial** | role 0: start battle (0x8C01BE98) |
@@ -457,10 +457,15 @@ both ways unchanged. Buffer bytes from the first player until the second one is 
    raw-modem AT script strings 0x8C10BFEE–0x8C10C1CF (482 bytes; referenced only from 0x8C01A710/14/18) are free
    too. Do **not** reuse 0x8C10BEC0/0x8C10BF52/0x8C10BFE4 (PPP init/dial scripts).
 
-Expected shim size: ~120–200 bytes. After the match the game goes through mode 11 → mode 7, which tears
-down (closes socket obj+0x570 and PPP because bit 0x4000 was never set) and dials the lobby again, landing in the
-6103/7103/610A/710A post-battle login — no change needed there. **Verify in Flycast**: (a) that mode 7's
-teardown/redial runs cleanly with PPP already up; (b) the 900-frame no-data timeout under relay latency.
+6. **Teardown after the match** (tested): the game goes mode 10 → 11 → 13 (register-opponent prompt, skipped when the
+   opponent is already in the 50-entry list at 0x0C2374E8) → 7 sub 1, which dials PPP from scratch (0x8C019F28,
+   obj+0 = 0 → 0x0C0F0070). With PPP and the socket still up that call never returns (empty "connecting" box
+   forever). Fix: mode-table literal **0x8C015C58** (mode 11) → shim `mode11`: run the teardown 0x8C01A218(obj)
+   once per frame until it sets obj+10 bit 0x4000 (closes socket obj+0x570, hangs up PPP, clears flags 4|8,
+   leaves obj+0 = 3), then obj+0 = 0 and jump to the original mode 11. The server sees the socket close, ends the
+   relay, and both consoles redial into the 6103/7103/610A/710A post-battle login.
+
+Shim size: ~470 bytes. Still to check under real latency: the 900-frame no-data timeout.
 
 Alternative (bigger, not recommended): implement a real "modem" in the emulator that answers ATD by opening TCP
 to a relay; no game patch, but needs Flycast changes.
@@ -496,7 +501,7 @@ in progress; 0x0C237B5C saved rank; backup copy 0x0C237C5C (2432 B).
 ## 7. Open questions
 
 * Exact meaning of 710A p0/p1 values and the 8 bytes p13-20; of 7701's choice byte; of 6501/6504/6507.
-* Which plaza menu entries map to 7502 vs 7503 (genre search vs random?) and to 7501 in rooms.
+* Plaza menu (English): BATTLE ROOM (room list, state 11), OPEN BATTLE ("any opponent level"), BEGINNERS ONLY,
+  FIND A PLAYER (16), PLAYER STATUS (10). OPEN BATTLE / BEGINNERS ONLY are presumably 7502 / 7503 (to confirm).
 * Contents of the 6C/6D boards.
-* 7101 bytes 6-53 source (obj+0x320).
 * Mode 9 sub0→sub1 transition after teardown (only matters if the PPP-hangup is kept).

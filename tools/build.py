@@ -36,6 +36,7 @@ def main():
     ap.add_argument('--no-gfx', action='store_true')
     ap.add_argument('--no-text', action='store_true')
     ap.add_argument('--no-disc', action='store_true')
+    ap.add_argument('--spritelog', action='store_true', help='debug disc in build/log that logs sprite draws')
     a = ap.parse_args()
     os.chdir(ROOT)
     os.makedirs('build/disc', exist_ok=True)
@@ -56,6 +57,9 @@ def main():
         exe = msgpos.apply(exe, orig, entries)
     import asmpatch
     exe = asmpatch.apply(exe)
+    if not a.no_gfx:
+        import spritepatch            # widened / moved label sprites (gfx/edits "sprite" entries)
+        exe = spritepatch.apply(exe)
     if os.path.exists(os.path.join(ROOT, 'tools', 'asmpatch_tour.py')):
         import asmpatch_tour          # offline tournament mode (separate file, own PATCHES list)
         exe = asmpatch_tour.apply(exe)
@@ -66,7 +70,14 @@ def main():
             repl[f] = data
             fix_file_table(exe, f, data)
             print('gfx:', f, len(data))
-    open('build/disc/1ST_READ.BIN', 'wb').write(exe)
+    out, gdi = 'build', 'netdetennis_en.gdi'
+    if a.spritelog:                   # debug disc that logs sprite draws (tools/spritelog.py)
+        import spritelog
+        exe = spritelog.apply(exe)
+        out, gdi = 'build/log', 'netdetennis_log.gdi'
+        os.makedirs(out, exist_ok=True)
+    else:
+        open('build/disc/1ST_READ.BIN', 'wb').write(exe)
     repl['1ST_READ.BIN'] = bytes(exe)
     import fontpatch
     fontpatch.main()              # derived from work/disc, regenerated every build
@@ -82,13 +93,13 @@ def main():
     if a.no_disc:
         return
     print('building track03 ...')
-    gdrom.build_track('rom/track03.bin', 'build/track03.bin', repl)
+    gdrom.build_track('rom/track03.bin', out + '/track03.bin', repl)
     for t in ('track01.bin', 'track02.raw'):
-        if not os.path.exists('build/' + t):
-            shutil.copyfile('rom/' + t, 'build/' + t)
-    with open('build/netdetennis_en.gdi', 'w') as f:
+        if not os.path.exists(out + '/' + t):
+            shutil.copyfile('rom/' + t, out + '/' + t)
+    with open(out + '/' + gdi, 'w') as f:
         f.write('3\n1 0 4 2352 track01.bin 0\n2 450 0 2352 track02.raw 0\n3 45000 4 2352 track03.bin 0\n')
-    print('ok: build/netdetennis_en.gdi')
+    print('ok: %s/%s' % (out, gdi))
 
 
 if __name__ == '__main__':

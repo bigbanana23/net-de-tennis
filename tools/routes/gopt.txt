@@ -1,0 +1,82 @@
+# main menu -> Game Options (all sub screens), then Original Character, Save/Load
+wait 1900
+start
+wait 200
+down
+wait 60
+down
+wait 60
+down
+wait 60
+shot m_opt
+a
+wait 240
+shot gopt
+down
+wait 60
+down
+wait 60
+down
+wait 60
+down
+wait 60
+down
+wait 60
+down
+wait 60
+down
+wait 60
+shot gopt_btnrow
+a
+wait 180
+shot btncfg
+b
+wait 180
+down
+wait 60
+a
+wait 180
+shot balloon
+b
+wait 180
+down
+wait 60
+a
+wait 120
+shot restore
+b
+wait 120
+b
+wait 180
+shot leave
+a
+wait 240
+shot menu_back
+up
+wait 60
+a
+wait 240
+shot orgchar
+a
+wait 120
+shot orgchar_sel
+down
+wait 60
+a
+wait 180
+shot org_look
+b
+wait 180
+b
+wait 120
+b
+wait 240
+shot menu_back2
+down
+wait 60
+down
+wait 60
+a
+wait 240
+shot peri
+exit

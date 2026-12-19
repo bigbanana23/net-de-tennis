@@ -6,3 +6,4 @@ __pycache__/
 *.pyc
 flycast.exe
 assets/disc/S24RM04.FON
+server/data/

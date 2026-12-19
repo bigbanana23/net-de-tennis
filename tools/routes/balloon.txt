@@ -1,0 +1,39 @@
+# main menu -> Game Options -> Network Battle Balloons, then Button Config
+wait 1900
+start
+wait 200
+down
+wait 90
+down
+wait 90
+down
+wait 90
+a
+wait 240
+up
+wait 90
+up
+wait 90
+shot row_balloon
+a
+wait 240
+shot balloon
+dump 0x8C000000 0x40000 m00
+dump 0x8C040000 0x40000 m01
+dump 0x8C0C0000 0x40000 m03
+dump 0x8C100000 0x40000 m04
+dump 0x8C140000 0x40000 m05
+dump 0x8C180000 0x40000 m06
+dump 0x8C1C0000 0x40000 m07
+dump 0x8C200000 0x40000 m08
+dump 0x8C240000 0x40000 m09
+dump 0x8C280000 0x40000 m10
+dump 0x8CFC0000 0x40000 m63
+b
+wait 240
+up
+wait 90
+a
+wait 240
+shot btncfg
+exit

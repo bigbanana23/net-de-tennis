@@ -17,7 +17,10 @@ Edit file: {"edits": [ ... ]}, each:
    "tracking":0, "squeeze":true}
   - box: area the original text occupies (and the English may use).
   - clear: "auto" (alpha 0 with the area's transparent colour), "none", "rows" (copy each row's
-    colour from column box.x-1: for text on an opaque bar), "cols" (from row box.y-1) or "#rrggbbaa".
+    colour from column box.x-1: for text on an opaque bar), "rows_r" (from column box.x+w),
+    "rows_lr" (each row blended from column box.x-1 to box.x+w: for a bar with a vertical
+    gradient), "rowmode" (each row filled with its own most common colour: text on a flat
+    vertical gradient whose edges are not clean), "cols" (from row box.y-1) or "#rrggbbaa".
   - style: plain | shadow | outline | title (gradient fill+outline+shadow) | outline_shadow
   - text may contain "\n" for several lines; size = pixel height of a capital letter (cap height).
   - orient: "flipv" (stored upside-down), "cw" / "ccw" (sideways text, rotated clockwise /
@@ -25,6 +28,19 @@ Edit file: {"edits": [ ... ]}, each:
     anti-diagonal; SOFTKEY's sideways key labels are transverse);
     box stays in sheet coordinates.
   - "copy": {"from":[x,y,w,h], "to":[x,y]}  raw pixel block copy (for reusing art), no text.
+  - "sprite": {"recs": ["8C146374", "8C14637A+xy"], "u":296, "v":424, "w":120, "h":32, "anchor":"left"}
+    The game's sprite records (bytes u,v,w,h[,x,y] in 2-px units, see tools/spritetab.py) that
+    draw this label. The English is drawn into the record's rectangle (u,v,w,h; any key given
+    overrides the original, so a label can be widened or moved to free texture space) and
+    tools/spritepatch.py writes the new rectangle into 1ST_READ. "+xy" marks a 6-byte record
+    with a screen position; with anchor "center" its x moves left by half the added width,
+    with anchor "right" by all of it (the right edge stays put).
+    "sx"/"sy": extra screen shift in pixels for +xy records. The find box is still cleared.
+  - crisp: true/false. Outline styles on 1555 textures default to true: the outline and shadow
+    are built pixel-exact from the thresholded fill (1-bit alpha would cut the anti-aliased
+    ones into ragged edges). "crisp_thr": fill coverage threshold, default 128.
+  - "rect": [u,v,w,h]  draw the English into this exact rectangle (what the game samples, as
+    listed by tools/spritelog.py) without patching anything; the find box is still cleared.
 """
 import argparse, json, os, sys
 import numpy as np
@@ -43,6 +59,33 @@ FONTS = {
     'trebucbd': 'trebucbd.ttf', 'bahn': 'bahnschrift.ttf', 'calibrib': 'calibrib.ttf',
     'ariblk': 'ariblk.ttf', 'segoesb': 'seguisb.ttf',
 }
+
+
+_EXE = None
+
+
+def exe_orig():
+    global _EXE
+    if _EXE is None:
+        _EXE = open(os.path.join(ROOT, 'work', 'disc', '1ST_READ.BIN'), 'rb').read()
+    return _EXE
+
+
+def rec_off(r):
+    """Sprite record spec 'ADDR[+xy]' -> (file offset in 1ST_READ, has_xy)."""
+    a, _, xy = r.partition('+')
+    return int(a, 16) - 0x8C010000, xy == 'xy'
+
+
+def sprite_rects(sp):
+    """(original [u,v,w,h], new [u,v,w,h]) of an edit's 'sprite' entry."""
+    off, _ = rec_off(sp['recs'][0])
+    old = [2 * b for b in exe_orig()[off:off + 4]]
+    new = [sp.get(k, old[i]) for i, k in enumerate('uvwh')]
+    for v in new:
+        if v % 2 or not 0 <= v <= 510:
+            raise SystemExit('sprite %s: %s must be even and 0..510' % (sp['recs'][0], new))
+    return old, new
 
 
 def raw_of(name):
@@ -181,12 +224,19 @@ def render_text(e, box_w, box_h):
         # composite keeps outline where mask==0
     else:
         draw_text(big, fill)
+    crisp = e.get('crisp') and style in ('outline', 'outline_shadow')
+    if crisp:                         # fill-only coverage, laid out exactly like big
+        fm = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        draw_text(fm, (255, 255, 255, 255))
+        fm = fm.split()[3]
     # crop to content horizontally, keep line boxes vertically
     bb = big.getbbox()
     if bb is None:
         return Image.new('RGBA', (box_w, box_h))
     x0, x1 = bb[0], bb[2]
     big = big.crop((x0, pad, x1, H - pad + 0))
+    if crisp:
+        fm = fm.crop((x0, pad, x1, H - pad + 0))
     # target size: height = box_h (line boxes), width scaled by same factor, squeeze if too wide
     tw = big.width / SS
     th = big.height / SS
@@ -194,6 +244,8 @@ def render_text(e, box_w, box_h):
     maxw = box_w - e.get('margin', 0) * 2
     if tw > maxw:
         sx = maxw / tw
+        if sx < 0.995:
+            print('  squeeze %.2f: %r (%.0f px in %d)' % (sx, e['text'][:40], tw, maxw))
     out_w = max(1, int(round(tw * sx)))
     out_h = max(1, int(round(th)))
     small = big.resize((out_w, out_h), Image.LANCZOS)
@@ -202,8 +254,46 @@ def render_text(e, box_w, box_h):
     ox = (box_w - out_w) // 2 if align == 'center' else (e.get('margin', 0) if align == 'left' else box_w - out_w - e.get('margin', 0))
     oy = (box_h - out_h) // 2 + e.get('dy', 0)
     ox += e.get('dx', 0)
-    res.alpha_composite(small, (max(0, ox), max(0, oy)) if oy >= 0 else (max(0, ox), 0))
+    pos = (max(0, ox), max(0, oy)) if oy >= 0 else (max(0, ox), 0)
+    res.alpha_composite(small, pos)
+    if crisp:
+        fsm = Image.new('L', (box_w, box_h), 0)
+        fsm.paste(fm.resize((out_w, out_h), Image.LANCZOS), pos)
+        res = crisp_outline(res, fsm, edge, shadow if style == 'outline_shadow' else None, so,
+                            e.get('crisp_thr', 128))
     return res
+
+
+def crisp_outline(res, fill_cov, edge, shadow, so, thr=128):
+    """Pixel-art outline for 1-bit-alpha (1555) textures: an anti-aliased outline and shadow get
+    cut at alpha 128 there, which leaves ragged spikes and stray pixels. Instead: fill = fill
+    coverage >= thr (its anti-aliased rim darkened toward the edge colour), outline = the fill
+    grown by one pixel (8-neighbour), shadow = the outline shifted by shadow_off. All opaque."""
+    a = np.array(res).astype(np.float32)
+    F = np.array(fill_cov) >= thr
+    H, W = F.shape
+
+    def shift(m, dx, dy):
+        o = np.zeros_like(m)
+        ys, yd = (slice(0, H - dy), slice(dy, H)) if dy >= 0 else (slice(-dy, H), slice(0, H + dy))
+        xs, xd = (slice(0, W - dx), slice(dx, W)) if dx >= 0 else (slice(-dx, W), slice(0, W + dx))
+        o[yd, xd] = m[ys, xs]
+        return o
+    O = F.copy()
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            O |= shift(F, dx, dy)
+    S = shift(O, int(so[0]), int(so[1])) if shadow is not None else np.zeros_like(O)
+    out = np.zeros((H, W, 4), np.uint8)
+    if shadow is not None:
+        out[S & ~O] = shadow
+    out[O & ~F] = edge
+    # fill pixels: the rendered colour over the edge colour (premultiplied blend)
+    al = a[..., 3:4] / 255.0
+    col = a[..., :3] * al + np.array(edge[:3], np.float32) * (1 - al)
+    out[F, :3] = np.clip(np.rint(col[F]), 0, 255).astype(np.uint8)
+    out[F, 3] = 255
+    return Image.fromarray(out, 'RGBA')
 
 
 def tight_box(a, region, thr=40, pad=1):
@@ -224,6 +314,7 @@ def tight_box(a, region, thr=40, pad=1):
 def apply_edits(sheet, edits):
     a = np.array(sheet)
     a0 = a.copy()      # find boxes are measured on the original pixels, not on earlier edits
+    draws = []         # pass 1 clears everything, pass 2 draws (a label's clear never hits another's text)
     for e in edits:
         if 'find' in e:
             e = dict(e)
@@ -258,6 +349,26 @@ def apply_edits(sheet, edits):
         elif clr == 'rows_r':
             src = a[y:y + h, x + w:x + w + 1].copy()
             reg[:] = src
+        elif clr == 'rows_lr':        # per row, blend from column x-1 to column x+w
+            l = a[y:y + h, x - 1:x].astype(np.float32)
+            r = a[y:y + h, x + w:x + w + 1].astype(np.float32)
+            t = (np.arange(w, dtype=np.float32) + 1) / (w + 1)
+            reg[:] = np.rint(l + (r - l) * t[None, :, None]).astype(np.uint8)
+        elif clr == 'rowmode':        # per row, the most common colour in that row of the box,
+            fill = np.array(hexc(e.get('fill'), (255, 255, 255, 255))[:3], np.int32)  # not glyph
+            prev = None                # then a 15-row median drops rows won by glyph shading
+            rowc = np.zeros((h, 4), np.uint8)
+            for j in range(h):
+                px = reg[j].reshape(-1, 4).astype(np.int32)
+                ok = (np.abs(px[:, :3] - fill).sum(1) > 120) & (px[:, :3].max(1) >= 48)
+                if ok.any():
+                    vals, cnt = np.unique(px[ok], axis=0, return_counts=True)
+                    prev = vals[cnt.argmax()].astype(np.uint8)
+                if prev is not None:
+                    rowc[j] = prev
+            for j in range(h):
+                win = rowc[max(0, j - 7):j + 8]
+                reg[j] = np.median(win, axis=0).astype(np.uint8)   # per channel
         elif clr == 'cols':
             src = a[y - 1:y, x:x + w].copy()
             reg[:] = src
@@ -265,7 +376,24 @@ def apply_edits(sheet, edits):
             pass
         else:
             reg[:] = np.array(hexc(clr), np.uint8)
+        if 'rect' in e:               # the exact rectangle the game draws (from tools/spritelog.py)
+            x, y, w, h = e['rect']
+        if 'sprite' in e:             # draw into the (possibly moved / widened) sprite rectangle
+            old, new = sprite_rects(e['sprite'])
+            x, y, w, h = new
+            if new != old and e['sprite'].get('clear', True):
+                reg = a[y:y + h, x:x + w]
+                z = reg.reshape(-1, 4)
+                z = z[z[:, 3] == 0]
+                col = np.array([0, 0, 0, 0], np.uint8)
+                if len(z):
+                    vals, cnt = np.unique(z[:, :3], axis=0, return_counts=True)
+                    col[:3] = vals[cnt.argmax()]
+                reg[:] = col
         if e.get('text'):
+            draws.append((e, x, y, w, h))
+    for e, x, y, w, h in draws:
+        if True:
             o = e.get('orient')
             turns = {'cw': Image.ROTATE_270, 'ccw': Image.ROTATE_90,
                      'transpose': Image.TRANSPOSE, 'transverse': Image.TRANSVERSE}
@@ -328,6 +456,8 @@ def build(name, write=True):
     news = list(origs)
     by_tex = {}
     for e in edits:
+        if lay[e.get('tex', 0)]['fmt'] == '1555' and 'crisp' not in e:
+            e = dict(e, crisp=True)       # 1-bit alpha: pixel-exact outlines (see crisp_outline)
         by_tex.setdefault(e.get('tex', 0), []).append(e)
     for ti, es in sorted(by_tex.items()):
         news[ti] = apply_edits(origs[ti], es)

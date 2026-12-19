@@ -1,0 +1,43 @@
+# sprite log (build --spritelog): Game Options, Balloon Settings, Button Config
+wait 1900
+start
+wait 200
+down
+wait 90
+down
+wait 90
+down
+wait 90
+a
+wait 240
+shot gopt
+dump 0x8C180000 0x40000 gom06
+dump 0x8CCC0000 0x40000 gol0
+dump 0x8CD00000 0x40000 gol1
+dump 0x8CD40000 0x40000 gol2
+dump 0x8CD80000 0x40000 gol3
+up
+wait 90
+up
+wait 90
+a
+wait 240
+shot balloon
+dump 0x8C180000 0x40000 bam06
+dump 0x8CCC0000 0x40000 bal0
+dump 0x8CD00000 0x40000 bal1
+dump 0x8CD40000 0x40000 bal2
+dump 0x8CD80000 0x40000 bal3
+b
+wait 240
+up
+wait 90
+a
+wait 240
+shot btncfg
+dump 0x8C180000 0x40000 btm06
+dump 0x8CCC0000 0x40000 btl0
+dump 0x8CD00000 0x40000 btl1
+dump 0x8CD40000 0x40000 btl2
+dump 0x8CD80000 0x40000 btl3
+exit

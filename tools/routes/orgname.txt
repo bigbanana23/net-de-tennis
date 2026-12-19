@@ -1,0 +1,54 @@
+# main menu -> Original Character, open the name editor and type a few letters
+wait 1900
+start
+wait 200
+down
+wait 90
+down
+wait 90
+a
+wait 240
+shot orgchar
+a
+wait 150
+shot orgchar_a
+down
+wait 90
+shot org_down
+a
+wait 150
+shot kb
+a
+wait 60
+right
+wait 60
+a
+wait 60
+shot kb_typed
+start
+wait 150
+shot kb_start
+down
+wait 60
+down
+wait 60
+a
+wait 60
+right
+wait 60
+a
+wait 60
+shot kb_typed2
+down
+wait 60
+down
+wait 60
+down
+wait 60
+down
+wait 60
+shot kb_bottom
+a
+wait 150
+shot kb_enter
+exit

@@ -1,0 +1,53 @@
+# Offline network screens for graphics checks: NETWORK menu, KDD terms, NET File, CAPCOM menu,
+# new-registration form and its soft keyboard. (Lobby screens need dnsd + capcomd.)
+wait 1900
+start
+wait 150
+up
+wait 60
+up
+wait 60
+up
+wait 60
+up
+wait 60
+a
+wait 200
+shot netmenu
+right
+wait 20
+a
+wait 200
+shot terms1
+a
+wait 200
+down
+wait 60
+down
+wait 60
+down
+wait 60
+right
+wait 60
+left
+wait 30
+shot terms2
+a
+wait 200
+a
+wait 200
+a
+wait 200
+start
+wait 240
+shot netfile
+a
+wait 200
+shot capmenu
+a
+wait 200
+shot form
+a
+wait 200
+shot keyboard
+exit

@@ -1,0 +1,33 @@
+# NETWORK menu -> NET BATTLE -> KDD terms screen (AGREE / DISAGREE buttons)
+wait 1900
+start
+wait 150
+up
+wait 60
+up
+wait 60
+up
+wait 60
+up
+wait 60
+a
+wait 240
+shot netmenu
+right
+wait 90
+a
+wait 30
+a
+wait 300
+shot t1
+wait 300
+shot t2
+wait 300
+shot t3
+down
+wait 90
+shot t4
+right
+wait 90
+shot t5
+exit

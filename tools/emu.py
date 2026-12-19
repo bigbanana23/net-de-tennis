@@ -36,6 +36,7 @@ local cur = 0
 local shotn = 0
 local total = %(frames)d
 local every = %(every)d
+local exited = false
 
 local function exists(p) local f=io.open(p,"r") if f then f:close() return true end return false end
 local function request(kind, name)
@@ -57,10 +58,9 @@ local function setbtn(mask)
   if mask & 0x20000 ~= 0 then r = 255 end
 end
 local function dump(addr, len, name)
-  local t = flycast.memory.readTable32(addr, len // 4)
   local f = io.open(syncdir .. "/" .. name .. ".bin", "wb")
-  for i = 1, #t do
-    local v = t[i]
+  for i = 0, len // 4 - 1 do
+    local v = flycast.memory.read32(addr + i * 4)
     f:write(string.char(v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >> 24) & 255))
   end
   f:close()
@@ -68,6 +68,7 @@ end
 
 flycast_callbacks = {
   vblank = function()
+    if exited then return end   -- after the exit request stay idle, so Flycast can handle WM_CLOSE
     frame = frame + 1
     if every > 0 and frame %% every == 0 then
       shotn = shotn + 1
@@ -76,7 +77,7 @@ flycast_callbacks = {
     while left <= 0 do
       local s = route[step]
       if s == nil then
-        if frame >= total then request("exit", "end") end
+        if frame >= total then request("exit", "end"); exited = true end
         setbtn(0)
         return
       end
@@ -89,7 +90,7 @@ flycast_callbacks = {
         elseif s[4] == 16 then flycast.memory.write16(s[2], s[3])
         else flycast.memory.write32(s[2], s[3]) end
       elseif s[1] == "save" then flycast.emulator.saveState(s[2])
-      elseif s[1] == "exit" then request("exit", "end")
+      elseif s[1] == "exit" then request("exit", "end"); exited = true; return
       end
     end
     left = left - 1
@@ -241,10 +242,11 @@ def run(gdi, out, steps, frames, every, extra_cfg=(), visible=False, timeout=600
             req = os.path.join(sync, 'req.txt')
             if os.path.exists(req):
                 try:
-                    kind, name, fr = open(req).read().split()
-                except ValueError:
+                    with open(req) as fh:
+                        kind, name, fr = fh.read().split()
+                    os.remove(req)
+                except (ValueError, OSError):   # Lua still writing / holding the file
                     time.sleep(0.01); continue
-                os.remove(req)
                 if kind == 'shot':
                     if hwnd is None:
                         hwnd = find_window(p.pid)
@@ -258,9 +260,24 @@ def run(gdi, out, steps, frames, every, extra_cfg=(), visible=False, timeout=600
                     break
             time.sleep(0.005)
     finally:
-        if p.poll() is None:
-            p.kill()
+        close(p)
     return code, shots
+
+
+def close(p, wait=10):
+    """Ask Flycast to quit (WM_CLOSE) so it flushes the VMU files; kill only if it hangs.
+    A plain kill loses buffered VMU writes and leaves saves with a broken FAT."""
+    if p.poll() is not None:
+        return
+    hwnd = find_window(p.pid)
+    if hwnd:
+        user32.PostMessageW(hwnd, 0x0010, 0, 0)        # WM_CLOSE
+        try:
+            p.wait(wait)
+            return
+        except subprocess.TimeoutExpired:
+            print('flycast did not close, killing (VMU writes may be lost)', flush=True)
+    p.kill()
 
 
 def sheet(shots, out, cols=4, scale=0.5):

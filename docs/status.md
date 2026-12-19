@@ -1,21 +1,77 @@
-# Status (2026-12-18)
+# Status (2026-12-19)
 
 ## Done
 - Toolchain: GD-ROM rebuild, SLW codec, PVR textures, SH-4 disasm/xref, Flycast Lua harness (FLYCAST_DIR env selects a Flycast copy).
 - Executable text: ~830 strings translated (text/main.json); network dialogs checked in the emulator.
 - Graphics pipeline: gfx/layout.json (real texture offsets/sizes/formats; tools/texmatch.py matches Flycast dumps from rend.DumpTextures=yes; tools/texlayout.py guesses the rest), tools/gfx.py per-texture editor, tools/gfxboxes.py lists glyph boxes. build.py updates the file-table check word (entry+8 = first u32 of the SLW).
-- English graphics checked in-game: SELECT, OPTION1/OPTION2 (Game Options), ORG_CHAR, GAME (pause menu), WARN_MSG (health warning).
-- English graphics previewed only: PERI, NETWK_A, NETWK_B, NETWK_0, SOFTKEY. gfx.py "orient" handles SOFTKEY's upside-down (flipv) and sideways (transverse) labels.
+- English graphics checked in-game: SELECT, OPTION1/OPTION2 (Game Options, Balloon Settings, Button Config), ORG_CHAR (main, Appearance, Abilities), PERI (Save/Load), GAME (pause menu), WARN_MSG (health warning), and the offline network screens (CAPCOM menu, registration form, soft keyboard, NET File; route tools/routes/netgfx.txt).
+- Uniform fonts per screen (docs/decisions.md "One font per screen"): `gfx.py build` reports no squeezed labels except DRAMATIC BATTLE and one lobby description line (0.99), plus the tiny form units "yrs"/"ZIP" (NETWK_A tex2, 0.98/0.90).
+- Sprite tools:
+  - tools/spritelog.py: debug build `build.py --spritelog` logs every sprite draw. `spritelog.py DUMPDIR PREFIX` lists texture id, UV rectangle, screen position and caller. Routes dump the log with `dump` lines; see tools/routes/log_*.txt.
+  - tools/spritemap.py: draws the logged rectangles over a texture, showing free space.
+  - tools/spritetab.py: finds the menu byte records (u,v,w,h[,x,y] in 2 px units) in 1ST_READ.
+  - gfx/edits "sprite" entries: widen or move a label. tools/spritepatch.py (run by build.py) writes the new record.
+  - asm shim at 0x8C01A880: centres menu titles (y = 40) on their own width.
+- Texture formats fixed in gfx/layout.json: NETWK_A tex0, NETWK_B tex0 and SOFTKEY tex0 are opaque 565, and NETWK_A tex2 is 1555 (the guesses were wrong, which garbled edited pixels in-game). New clear modes in gfx.py: rows_r, rows_lr, rowmode.
+- English graphics previewed only (need the lobby): NETWK_B lobby/status/genre screens, NETWK_0 NETWORK menu (a save prompt covers it in the route), SOFTKEY INFO header. These sprites' widths are assumed from the 128x32 grid. The REMATCH rect [32,148,72,24] and the CO-OP DOUBLES rect are wider than the Japanese ink, so check them for clipping once the lobby is reachable. gfx.py "orient" handles SOFTKEY's upside-down (flipv) and sideways (transverse) labels.
 - Netcode spec: docs/re/protocol.md.
+- Game Options polish (checked in-game, route tools/routes/optsel.txt): the A/B button icons beside Press/Done are no longer clipped. "(vs CPU)" / "(vs PLAYER)" now have a space (pixels shifted, record widened to 136). The Sets/Games number is centred between the arrows (asm: float 0x8C03E3B8 384 -> 418, because the unit sprite is blank).
+- 1555 textures (network buttons and captions): outline styles now default to `crisp`. The outline and shadow are built pixel-exact from the thresholded fill, so 1-bit alpha no longer leaves ragged edges and stray pixels (gfx.py crisp_outline). Checked in-game: AGREE/DISAGREE, REGISTER, NEXT PAGE.
+- Original Character default names are ASCII "EDIT1"/"EDIT2" in the exe. With an empty VMU they draw half-width, the same as typed names. A full-width default can only come from a VMU save made by the Japanese disc.
 - Text positions: tools/msgpos.py (run by build.py) re-centers the 99 network dialog messages (table 0x8C142660, x per line was hand-centered for Japanese: 24 px full-width, 12 px ASCII) and moves the "NET File = " label. Lines that follow a name/ID (" is busy." etc.) lost their leading spaces; fixed-offset port/name lines (M0042, M0046, M0066) are padded so the inserted name lands right. Two- and three-line descriptions in SELECT (main menu, speed select) now center each line (the game draws the full 512/256 strip, so box + dx works). Checked in-game: dialogs, NET File screen, main menu, speed select.
 - Not yet checked in-game (need the lobby server): dialogs that print a Capcom ID or handle (messages 20-22, 31, 59, 67, 79, 85) and the autoload line "The file in port A-1 / was autoloaded.".
 
-## Running when the session stopped (background agents; their results may be partial)
-- Lobby server and battle-link patch: server/capcomd.py, tools/asmpatch.py, tools/netlink_shim.s, tools/sh4asm.py (uncommitted). Uses work/flycast_net1 and work/flycast_net2; emulator registration test in work/net (reg*.txt routes, emu_net.py).
+## Netplay (2026-12-19): working end to end in Flycast
+- server/capcomd.py + battle-link patch (tools/asmpatch.py, tools/netlink_shim.s, tools/sh4asm.py; uncommitted) work:
+  new registration, CONTINUE login, plaza menu, room list / rooms / board download, OPEN BATTLE (7502) matchmaking,
+  match setup (6601-6604, 7701, 6701, 6702, 6606/6703), player/court select, and the match itself: two Flycast
+  instances played a synchronized singles match for 110 s with the battle bytes relayed over the lobby socket
+  (PING/PONG/START, REDY/OK/START, then 20-byte input records).
+- AUTO MATCH in a room (7501) is answered with 6501 (fixed this session; untested in-game).
+- How to test (work/net): DNS `python server/dnsd.py --ip 172.29.208.1 --listen 172.29.208.1`, server
+  `python server/capcomd.py --listen 172.29.208.1`, emulators `FLYCAST_DIR=work/flycast_netN python tools/emu.py
+  build/netdetennis_en.gdi --route work/net/ROUTE --cfg network:DNS=172.29.208.1`. Routes: lobby2.txt (new registration
+  -> room; blank card), cont2.txt / login1.txt (CONTINUE -> plaza menu), match1.txt + match1b.txt (OPEN BATTLE match,
+  run on net1 and net2 at the same time). 172.29.208.1 is this PC's Hyper-V adapter address.
+- Emulator pitfalls found:
+  - Flycast must exit cleanly (tools/emu.py now sends WM_CLOSE; the Lua script goes idle after its exit request).
+    A kill loses the buffered VMU writes (NET File saved without its FAT -> "Could not load properly") and the flash
+    (dc_nvmem.bin), so the console ID changes on every boot -> "This is not the console you registered with".
+    tools/vmu.py lists/extracts VMU files and `fixfat` repairs such a card.
+  - Two instances on one PC: the game's DNS query uses the same UDP source port (1841) when both run the same route
+    frame-for-frame; Flycast maps it to the host port, so the second instance can't resolve the lobby host. The second
+    route starts with an extra `wait 97` (match1b.txt / login1b.txt). Not an issue for players on separate machines.
+- **Full match cycle works (2026-12-19)**: match -> RESULTS (WIN/LOSE, totals, REMATCH / END BATTLE, English) ->
+  teardown -> "Connecting to Capcom server..." -> post-battle login (6103/7103/610A/710A -> 6F01) -> plaza menu.
+  Needed: the mode-11 teardown shim (tools/netlink_shim.s `mode11`, protocol.md §5.2 step 6); without it the redial
+  hung on an empty box. The server now counts 710A p3 = win, p2 = loss, p4 = draw (p0 = 0 finished, 3 aborted);
+  work/net/fixusers.py recounts users.json from the stored results.
+- Matches in the emulator test: play is deterministic (auto-serve; route presses and an idle player change nothing),
+  the server always holds serve, so the set reaches 6-6 and the tiebreak never ends. The net set starts at 3-3
+  (1 set of 6 games). Score per player record (P1 0x8C1B4240, P2 0x8C1B4480, stride 0x240): +4 points in the game,
+  +5 own games, +0xA own-games copy, +0xE opponent games. To end a test match, poke at round 36 on both consoles:
+  `python work/net/mkmatch2.py 140 3 --idle2 --poke=36:0x8C1B4245=5,0x8C1B424A=5,0x8C1B448E=5` -> match4.txt /
+  match4b.txt (P1 wins at about round 63; player 2 presses A again from round 70).
+- capcomd `--rules B128,B130` sends 6406 (accepted), but those settings bytes are not the set/game count; off by default.
+- Fixed this session: player-select countdown (M0955 is the ASCII->full-width table, now kept original; shows
+  "Left 19. 65 sec"); "Welcome back, !" after a battle (handle loaded at 7106).
+- PLAYER1 on the results screen is the caller (role 0) on both consoles.
+- Not yet tested: REMATCH (the route's presses chose END BATTLE or let the timer run out), AUTO MATCH, FIND A PLAYER
+  challenges (7505/6506), chat, the register-opponent prompt (mode 13; skipped here?).
+- Fixed: side select showed "NDOM" on the HERE COMES A NEW CHALLENGER screen. The RANDOM sprite covers only
+  NETWK_B tex1 x 176-256 (where ランダム was); the label now draws in [176,115,80,28], level with 1P/2P SIDE.
+  Checked in-game (routes work/net/side1*.txt = match4 + side-select shots; sideq*.txt stop right after them).
+- Checked in-game: REMATCH / END BATTLE on the results screen are not clipped.
+- Seen after a battle: the FIND A PLAYER soft keyboard still shows the Japanese mode keys (全 半 かな カナ 英大 英小).
 - Offline tournament: tools/asmpatch_tour.py (not written yet); work/flycast_tour, work/tour.
 
 ## Next
-- Check PERI and the network screens in-game (network ones need dnsd + capcomd and a registration route). Menu input drops presses: use 60-frame waits.
+- Netplay: REMATCH, AUTO MATCH, challenges and chat; the mode-13 register-opponent prompt (string M0070 "さん" is the
+  honorific after a name, blank in English on purpose).
+- FIND A PLAYER soft keyboard mode keys (see above): decide whether to translate them or leave them.
+- Check the lobby graphics in-game (NETWK_B buttons, status, genre, CAPCOM INFO header): the lobby
+  is reachable now (routes above). Run the spritelog build through it to get the exact sprite rectangles. Menu input
+  drops presses: use 60-90-frame waits.
 - Optional graphics: TITLE logo, ねっとdeテニス logo in NETWK_B tex2, the yellow bar behind DRAMATIC BATTLE (NETWK_B tex1, lost when cleared), PLPARAM/PLSEL if any Japanese is left.
 - Offline single-player tournament (asm patch).
 - Text polish: check the ID/handle dialogs listed above with the server running, translator UNSURE list, VMU save names. (The '・' in "Yes・ No" is blanked in the font: done.)
