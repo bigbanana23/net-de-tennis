@@ -56,8 +56,14 @@
 - Fixed this session: player-select countdown (M0955 is the ASCII->full-width table, now kept original; shows
   "Left 19. 65 sec"); "Welcome back, !" after a battle (handle loaded at 7106).
 - PLAYER1 on the results screen is the caller (role 0) on both consoles.
-- Not yet tested: REMATCH (the route's presses chose END BATTLE or let the timer run out), AUTO MATCH, FIND A PLAYER
-  challenges (7505/6506), chat, the register-opponent prompt (mode 13; skipped here?).
+- **REMATCH works (2026-12-19)**: both pick REMATCH -> player select -> court select -> second match, in step on both
+  consoles. Needed a server fix: 6701 must send role 1 (caller) / 2 (answerer); the game stores p0-1, and the old
+  0/1 left the answerer at 0xFF, so it never saw the caller's choice and the caller started the rematch alone.
+  Test: `python work/net/mkmatch2.py 100 3 --idle2 --rematch=58 --poke=36:0x8C1B4245=5,0x8C1B424A=5,0x8C1B448E=5`
+  -> rematch.txt / rematchb.txt. `capcomd.py --relay-dump DIR` saves each side's battle stream;
+  work/net/relayparse.py lists seq breaks and button changes; work/net/rmrings.py shows the link counters and rings.
+- Not yet tested: AUTO MATCH, FIND A PLAYER challenges (7505/6506), chat, the register-opponent prompt (mode 13;
+  skipped here?), "Rematch was declined." (one side picks END BATTLE).
 - Fixed: side select showed "NDOM" on the HERE COMES A NEW CHALLENGER screen. The RANDOM sprite covers only
   NETWK_B tex1 x 176-256 (where ランダム was); the label now draws in [176,115,80,28], level with 1P/2P SIDE.
   Checked in-game (routes work/net/side1*.txt = match4 + side-select shots; sideq*.txt stop right after them).
@@ -66,7 +72,7 @@
 - Offline tournament: tools/asmpatch_tour.py (not written yet); work/flycast_tour, work/tour.
 
 ## Next
-- Netplay: REMATCH, AUTO MATCH, challenges and chat; the mode-13 register-opponent prompt (string M0070 "さん" is the
+- Netplay: AUTO MATCH, challenges and chat, rematch declined; the mode-13 register-opponent prompt (string M0070 "さん" is the
   honorific after a name, blank in English on purpose).
 - FIND A PLAYER soft keyboard mode keys (see above): decide whether to translate them or leave them.
 - Check the lobby graphics in-game (NETWK_B buttons, status, genre, CAPCOM INFO header): the lobby

@@ -209,7 +209,7 @@ Parsers are leaf functions reading 0x0C239D60 (p0 = first payload byte).
 | 6602 | 0x8C01CD06 | [n][handle] → obj+0x3B5A | send 7603 |
 | 6603 | 0x8C01CD40 | obj[0x3BEC]=p0 (opponent rank **[?]**) | send 7604 |
 | 6604 | 0x8C01CD50 | obj+0x3BF0/F2/F4 ← 3×LE16 (opponent W/L/D) | opponent info complete → confirm screen (0x8C022CC4), 600-frame timer obj[0x557E] |
-| 6701 | 0x8C01CDBC (returns LE16 p0-1) | **role → obj[0x0A50]**: 0 = caller (dials), ≠0 = answerer | send 7507 |
+| 6701 | 0x8C01CDBC (reads 1 byte, returns p0-1) | **role → obj[0x0A50]**: send **p0 = 1 caller (dials) → 0, p0 = 2 answerer → 1**. p0 = 0 gives 0xFF: the link still works (≠0 = answerer), but the results screen then ignores the caller's REMATCH choice | send 7507 |
 | 6507 | 0x8C01CF24 (p0) | | if (tournament: obj[0x3E5F]==13 or prev state 13) send 7406(room); else ignored |
 | 6406 | 0x8C01CDD8 | obj+0x3AA6 ← p0-1 (room id, LE16); [n][opponent config] → obj+0x3BFC, obj[0x3CF6]=n | applied at once by 0x8C01BDAC: cfg[0..5] → settings 0x0C1B3F04 +91,+93,+132,+131,+133,+134 (0 → 85); cfg[16..19] → +128,+129,+130,+135. Match init (0x8C0312D2) copies +128/+129/+130/+134 to the match struct (*0x0C1B4004) +17/+18/+16/+30. Send 7702. Tested (capcomd `--rules 1,2`): accepted, but the set was still 6 games, so these bytes are not the set/game count |
 | 6702 | 0x8C01CE24 | battle code 14 B → obj+0x3CF8 and save+0x740 (0x0C237A1C) | send 7606. Chars 6..13 of the battle code are parsed as a number (0x0C0F2224) into the **shared RNG seed 0x0C23A894** at battle start — both consoles must get the same code |
@@ -334,7 +334,7 @@ Game-mode table 0x8C015B1C (index obj[0x5558]): 7 = 0x8C017E84 lobby (PPP + TCP 
 
 ### 4.1 What the server provides
 
-* Role (6701): obj[0x0A50]; copied into **obj[0x0A48]** (`0` = caller, `≠0` = answerer) by game mode 9.
+* Role (6701, p0 = 1 or 2): obj[0x0A50] = p0-1; copied into **obj[0x0A48]** (`0` = caller, `1` = answerer) by game mode 9.
   Side 1P/2P in the game code is also taken from obj[0x0A48] (refs 0x8C028786, 0x8C031912, 0x8C0325F6 …).
 * Phone number to dial (6703 → obj+0x3E00, copied to obj+0x3F4 by mode 9 when caller). Dial prefix obj+0x3CA
   (user's outside-line prefix), tone/pulse = obj byte 18 (ATDP if ≠0).

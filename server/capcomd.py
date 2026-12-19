@@ -51,6 +51,7 @@ ROOMS_PER_PLAZA = 4
 KEEPALIVE = 30.0          # seconds between 5F01 (client gives up after 120 s without one)
 
 LOG = None
+RELAY_DUMP = None          # --relay-dump DIR: save each side's battle byte stream
 
 
 def log(msg):
@@ -348,15 +349,25 @@ class Client:
         total = 0
         t0 = time.time()
         first = True
+        raw = None
+        if RELAY_DUMP:
+            os.makedirs(RELAY_DUMP, exist_ok=True)
+            raw = open(os.path.join(RELAY_DUMP, '%s_c%d.bin' % (time.strftime('%H%M%S'), self.id)), 'wb')
         while True:
             d = await self.r.read(4096)
             if not d:
                 log('%s relay EOF after %d bytes (%.1f s)' % (self.tag(), total, time.time() - t0))
                 break
+            if raw:
+                raw.write(d)
+                raw.flush()
             total += len(d)
             if first or total < 400:
                 log('%s relay %d B: %s %r' % (self.tag(), len(d), d[:64].hex(), d[:64]))
                 first = False
+            elif any(k in d for k in (b'PING', b'PONG', b'REDY', b'OK\n', b'START')):
+                # a handshake after the start (rematch?)
+                log('%s relay +%d B at byte %d: %s %r' % (self.tag(), len(d), total - len(d), d[:64].hex(), d[:64]))
             if o.closed:
                 break
             if o.piped:
@@ -574,7 +585,10 @@ class Client:
                 m.confirmed.add(self)
                 if len(m.confirmed) == 2:
                     for c in m.p:
-                        c.send(0x6701, struct.pack('<H', m.role(c)))
+                        # the game stores p0 - 1 (one byte) in obj+0x0A50: 1 -> caller (0),
+                        # 2 -> answerer (1). Sending 0 left the answerer at 0xFF, which broke
+                        # the results screen (the caller's REMATCH never registered there).
+                        c.send(0x6701, struct.pack('<H', m.role(c) + 1))
         elif cmd == 0x7507:
             m = self.match
             if m:
@@ -663,17 +677,19 @@ class Client:
 
 
 async def main():
-    global LOG
+    global LOG, RELAY_DUMP
     ap = argparse.ArgumentParser()
     ap.add_argument('--listen', default='0.0.0.0')
     ap.add_argument('--port', type=int, default=8888)
     ap.add_argument('--log', default=os.path.join(ROOT, 'work', 'capcomd.log'))
     ap.add_argument('--data', default=os.path.join(ROOT, 'server', 'data', 'users.json'))
+    ap.add_argument('--relay-dump', help='directory for raw battle relay streams (one file per side)')
     ap.add_argument('--rules', help='send 6406 with match rule bytes "B128,B130" (game settings +128/+130)')
     a = ap.parse_args()
     os.makedirs(os.path.dirname(a.log), exist_ok=True)
     LOG = open(a.log, 'a', encoding='utf-8')
     srv = Server(Users(a.data))
+    RELAY_DUMP = a.relay_dump
     if a.rules:
         srv.rules = tuple(int(x, 0) for x in a.rules.split(','))
 
