@@ -1,5 +1,5 @@
 {"edits": [
- {"tex": 0, "find": [0, 0, 280, 40], "text": "GAME OPTIONS", "style": "shadow", "font": "ariblk", "size": 17, "fill": "#f8f080", "fill2": "#f070a8", "grad": "h", "shadow": "#202898", "shadow_off": [2, 2]},
+ {"tex": 0, "find": [0, 0, 280, 40], "text": "GAME OPTIONS", "style": "shadow", "font": "ariblk", "size": 17, "dy": -5, "fill": "#f8f080", "fill2": "#f070a8", "grad": "h", "shadow": "#202898", "shadow_off": [2, 2]},
  {"tex": 0, "find": [372, 247, 140, 26], "text": "Tiebreak", "style": "plain", "font": "segoeb", "size": 13,
   "sprite": {"recs": ["8C1463C0"]}},
  {"tex": 0, "find": [372, 310, 94, 32], "text": "Stereo", "style": "plain", "font": "segoeb", "size": 13,

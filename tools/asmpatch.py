@@ -148,6 +148,14 @@ _lit(0x8C03DED8, 0x0C0EB420, TITLE_ORG - 0x80000000, 'ui: title draw -> centring
 # between the selection arrows. One float, shared by the Sets and Games loops (8C03DECC).
 _lit(0x8C03E3B8, 0x43C00000, 0x43D10000, 'ui: centre Sets/Games value (384 -> 418)')
 
+# Soft keyboard start page. The keyboard state is *(0x0C23A2E0); byte +75 = page in bits 0-1
+# (0 Hiragana, 1 Katakana, 2 ABC, 3 abc; layouts 0x8C14035C) + bit 2 full-width. The two setup
+# routines (0x8C02B1BA, 0x8C02B3C6) switch on the field type (+8 & ~0x80): types 0 and 3 (handle,
+# chat, comments) started on 4 = full-width Hiragana. Store r6 (= 2, set in the bt/s delay slot
+# before the switch) instead of r5 (= 4): those fields open on half-width ABC.
+PATCHES.append((0x8C02B232, '5403', '6403', 'ui: soft keyboard starts on ABC (routine 1)'))
+PATCHES.append((0x8C02B400, '5403', '6403', 'ui: soft keyboard starts on ABC (routine 2)'))
+
 # VMU file headers (built at 0x8C01430A): the 16-byte VMU description (half-width kana) is copied
 # verbatim, so the English is space-padded to exactly 16 bytes. The 32-byte file-manager
 # descriptions are text/main.json M1411/M1412.

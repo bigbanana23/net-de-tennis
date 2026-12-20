@@ -454,6 +454,11 @@ def apply_edits(sheet, edits):
             draws.append((e, x, y, w, h))
     for e, x, y, w, h in draws:
         if True:
+            # "dy" moves the whole drawing box (the clear box stays put): text that fills its box
+            # can still be raised or lowered. The renderers get dy 0.
+            if e.get('dy'):
+                y = max(0, y + e['dy'])
+                e = dict(e, dy=0)
             o = e.get('orient')
             turns = {'cw': Image.ROTATE_270, 'ccw': Image.ROTATE_90,
                      'transpose': Image.TRANSPOSE, 'transverse': Image.TRANSVERSE}

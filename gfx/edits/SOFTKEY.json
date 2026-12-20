@@ -17,6 +17,7 @@
 
  {"tex": 1, "box": [176, 217, 70, 37], "clear": "cols", "text": "INFO", "style": "outline_shadow", "font": "ariblk", "size": 18, "fill": "#ff1030", "edge": "#1a2a8a", "edge_w": 1.5, "shadow": "#7080b0", "shadow_off": [2, 2]},
 
+ {"tex": 0, "box": [241, 18, 15, 60], "clear": "cols", "orient": "transverse", "text": "Backspace", "style": "plain", "font": "arialbd", "size": 7, "fill": "#ffffff"},
  {"tex": 0, "box": [241, 89, 15, 30], "clear": "cols", "orient": "transverse", "text": "Delete", "style": "plain", "font": "arialbd", "size": 7, "fill": "#ffffff"},
  {"tex": 0, "box": [241, 130, 15, 60], "clear": "cols", "orient": "transverse", "text": "OK/Enter", "style": "plain", "font": "arialbd", "size": 7, "fill": "#ffffff"},
  {"tex": 0, "box": [241, 194, 15, 60], "clear": "cols", "orient": "transverse", "text": "Conv/Space", "style": "plain", "font": "arialbd", "size": 7, "fill": "#ffffff"}
