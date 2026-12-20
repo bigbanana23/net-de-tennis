@@ -180,7 +180,13 @@
   run br1 first and copy its state 3 from work/flycast_tour to work/flycast_tour2). No court choice: HARD, LAWN, CLAY,
   CARPET by round, the bracket shows over the select screens' scrolling logos instead. The title gives a random netplay
   unlock the player lacks (Melody, dog, racket types, hidden colors, balloon faces). Checked in-game (work/tour/mkcourt.py).
-  Left: check SAVE / LOAD keeps the unlock on the VMU, real hardware, an original character as the player. Details: docs/re/tournament.md.
+  SAVE / LOAD keeps the unlock (work/tour/mksave.py -> c_save: saved to A-1, bytes cleared in RAM, LOAD brings
+  them back). Left: real hardware, an original character as the player. Details: docs/re/tournament.md.
+- **Release check (2026-12-20, build after 08d3b37)**: clean build; boot; tournament routes c_full, c_lose, c_exh,
+  c_r4m, c_save; online challenge -> accept -> court select -> synchronized match on two consoles (pair.sh racc,
+  chacc_a/b). Leftover Japanese in text/main.json is intentional: kana input tables, the name filter's word list
+  (must match Japanese input), an unused PostPet news blurb (M0006-M0021) and junk bytes. Not done: a patch
+  format for players (no packaging tool yet); the build carries Sega's Dream Passport files from assets/dp_en.
 - tools/emu.py: fixed a stale ack.txt race that made later screenshots of a run late (seen when four ran at once).
 - Text polish: check the ID/handle dialogs listed above with the server running. (The translator UNSURE notes
   were only in agent reports and were not kept. VMU save names: done.) (The '・' in "Yes・ No" is blanked in the font: done.)

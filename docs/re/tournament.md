@@ -104,6 +104,8 @@ were forced by memory pokes, not played out. Not tested: an original character a
    to work/flycast_tour2, then `par.py c_full c_r4 c_r4all c_r4m c_lose`). Seen: c_full three wins in a row on HARD, LAWN,
    CLAY, then the FINAL on CARPET, no COURT SELECT, bracket over the scrolling logos each time; c_r4 reward "Balloon faces
    added" (save +0xA1 = 13); c_r4m all but Melody owned -> "Melody appears!", then Melody (LOVE) on PLAYER SELECT; c_r4all
-   no reward line; c_lose; c_exh: plain EXHIBITION still has COURT SELECT. Not checked: that SAVE / LOAD really writes the
-   unlock bytes to the VMU file (the save block also holds the options, so it should).
+   no reward line; c_lose; c_exh: plain EXHIBITION still has COURT SELECT. SAVE / LOAD (work/tour/mksave.py -> c_save):
+   champion with nothing owned -> faces 13 -> Save to A-1 -> +0xA0..A4 cleared in RAM -> Load from A-1 -> faces 13 again.
+   The VMU file does not hold the save block as plain bytes (not found by a raw search), so check it through LOAD.
+   The main menu opens on EXHIBITION after the title: SAVE / LOAD is two "up".
    The earlier rN/full routes (mkbr.py) press through COURT SELECT and no longer fit.
