@@ -224,7 +224,7 @@ def render_text(e, box_w, box_h):
         # composite keeps outline where mask==0
     else:
         draw_text(big, fill)
-    crisp = e.get('crisp') and style in ('outline', 'outline_shadow')
+    crisp = e.get('crisp') and style in ('outline', 'outline_shadow', 'shadow')
     if crisp:                         # fill-only coverage, laid out exactly like big
         fm = Image.new('RGBA', (W, H), (0, 0, 0, 0))
         draw_text(fm, (255, 255, 255, 255))
@@ -259,16 +259,18 @@ def render_text(e, box_w, box_h):
     if crisp:
         fsm = Image.new('L', (box_w, box_h), 0)
         fsm.paste(fm.resize((out_w, out_h), Image.LANCZOS), pos)
-        res = crisp_outline(res, fsm, edge, shadow if style == 'outline_shadow' else None, so,
-                            e.get('crisp_thr', 128))
+        res = crisp_outline(res, fsm, edge, shadow if style != 'outline' else None, so,
+                            e.get('crisp_thr', 128), outline=style != 'shadow', solid=fill)
     return res
 
 
-def crisp_outline(res, fill_cov, edge, shadow, so, thr=128):
+def crisp_outline(res, fill_cov, edge, shadow, so, thr=128, outline=True, solid=None):
     """Pixel-art outline for 1-bit-alpha (1555) textures: an anti-aliased outline and shadow get
     cut at alpha 128 there, which leaves ragged spikes and stray pixels. Instead: fill = fill
     coverage >= thr (its anti-aliased rim darkened toward the edge colour), outline = the fill
-    grown by one pixel (8-neighbour), shadow = the outline shifted by shadow_off. All opaque."""
+    grown by one pixel (8-neighbour), shadow = the outline shifted by shadow_off. All opaque.
+    outline=False (style "shadow"): no outline; the fill is the solid fill colour and the shadow
+    is the fill shifted by shadow_off, like the game's own small white captions."""
     a = np.array(res).astype(np.float32)
     F = np.array(fill_cov) >= thr
     H, W = F.shape
@@ -280,6 +282,12 @@ def crisp_outline(res, fill_cov, edge, shadow, so, thr=128):
         o[yd, xd] = m[ys, xs]
         return o
     O = F.copy()
+    if not outline:
+        S = shift(F, int(so[0]), int(so[1]))
+        out = np.zeros((H, W, 4), np.uint8)
+        out[S & ~F] = shadow
+        out[F] = solid
+        return Image.fromarray(out, 'RGBA')
     for dy in (-1, 0, 1):
         for dx in (-1, 0, 1):
             O |= shift(F, dx, dy)

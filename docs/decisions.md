@@ -8,6 +8,9 @@ The user pre-approved all work ("full approval to do everything you can"). Where
   - Menus (Game Options, Balloon/Button Config, Original Character, Save/Load): Segoe UI Bold 13. Titles in Arial Black 17, centred on their own width by an asm shim.
   - Network buttons and captions: Impact 14, titles Impact 16. This matches the game's own English art ("HERE COMES A NEW CHALLENGER"), so the original OPTION/EXIT/SEARCH art is redrawn in Impact too.
   - NETWORK menu: Arial Black 17, matching the original EXIT.
+  - Network body text (lobby/room/genre descriptions, Terms): 10 px (Arial Narrow Bold; the Terms in Arial),
+    white with a crisp 1-px black drop shadow and no outline (gfx.py style "shadow" on 1555 = crisp), like the
+    original's pixel captions. A full outline at this size fused neighbouring letters into dark smears.
 - **Label alignment**: labels the game anchors at one edge are aligned to that edge: option rows left, Original Character rows right (against the colon). Everything else is centred.
 - **Units dropped**: the "セット"/"ゲーム" unit sprites after the option values are blanked, not translated, because the value is shared between singular and plural ("1 Sets" would be wrong).
 - **Yes/No**: the dialog splits on '・' and highlights fixed widths, so the strings are "Yes・  No  ". The '・' glyph is blanked in the font (tools/fontpatch.py).

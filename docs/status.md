@@ -74,6 +74,9 @@
   NETWK_B tex1 x 176-256 (where ランダム was); the label now draws in [176,115,80,28], level with 1P/2P SIDE.
   Checked in-game (routes work/net/side1*.txt = match4 + side-select shots; sideq*.txt stop right after them).
 - Checked in-game: REMATCH / END BATTLE on the results screen are not clipped.
+- Network body text restyled (2026-12-19): the 10 px descriptions (NETWK_B tex1/tex4) and Terms lines (NETWK_A tex1)
+  were outlined and smeared in-game; now crisp white with a 1-px drop shadow (decisions.md). Checked in-game: room,
+  FIND A PLAYER, Terms. Font audit: buttons/captions Impact 14/16 throughout, body text 10 px throughout.
 - Seen after a battle: the FIND A PLAYER soft keyboard still shows the Japanese mode keys (全 半 かな カナ 英大 英小).
 - Offline tournament: tools/asmpatch_tour.py (not written yet); work/flycast_tour, work/tour.
 
