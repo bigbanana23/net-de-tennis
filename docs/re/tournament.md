@@ -1,7 +1,7 @@
-# Offline tournament: feasibility and notes (nothing patched yet)
+# Offline tournament
 
-Goal: a single-player knockout built on EXHIBITION singles vs CPU, modelled on Capcom Sports Club's 1P tennis.
-Verdict (2026-12-20): feasible. build.py already runs `tools/asmpatch_tour.py` if it exists (`apply(exe)`).
+Single-player knockout on top of EXHIBITION singles vs CPU, modelled on Capcom Sports Club's 1P tennis.
+build.py runs `tools/asmpatch_tour.py` (`apply(exe)`).
 "Tested" = seen in the emulator (work/tour); the rest is read from the disassembly.
 
 ## Net de Tennis: game flow
@@ -44,11 +44,44 @@ the module at 0x11xxxx-0x13xxxx plus 0x07xxxx; players at a5+0x2BFE and a5+0x30F
 
 Only the rules carry over: the code is 68000 and the art is CPS-2 sprites. The logic is small, so it would be rewritten.
 
-## Plan and open questions
-1. Core: flag, shuffled 16-character draw (4 rounds), next opponent, simulated results, end after a loss or the final.
-2. Round text ("QUARTERFINAL vs ...") with the game's own font; then a bracket screen (the largest part).
-3. Rising difficulty: there is a Difficulty option, but the byte the CPU reads is not found yet.
-4. Changing the court between rounds: not tried (the rematch path keeps it).
-5. Room for the code: the network caves (0x8C01A390-0x8C01A9BA) are nearly full. 0x8C18C560 (8200 zero bytes, 2 pointers into it)
-   was still zero during a match, but it is not proven unused.
-6. How players enter the mode: undecided (replace HANDICAP, or hold a button on SINGLES vs CPU).
+## What is built (tools/asmpatch_tour.py + tools/tournament.s, art in gfx/edits/SELECT.json)
+User ruling: the mode is a sixth entry on the main menu. It sits after SAVE / LOAD, so it shows right above EXHIBITION.
+- Main menu: entry = G+3, saved at G+0x78; draw 0x8C03CE96, input 0x8C03D31C. Label records (u v w h x) and description
+  records (u v w h x y) are copied to the patch with one more entry; the "please register" text is record 6 now.
+- Entry 5 enters EXHIBITION with a flag. Mode select is skipped (SINGLES vs CPU, first controller); B on speed select
+  goes to the title menu.
+- Player select: once the player has chosen (+0x115), 16 characters are shuffled into a bracket (player = entry 0) and
+  the opponent (entry 1) is confirmed through the game's own routine 0x0C03B1B4.
+- After a match: win -> the other matches are decided by a stats duel (below), bracket screen, result 1 ("Back to Player Select"):
+  `phase2` restores the player's choice (`keep`/`regs`) and confirms it with the next opponent, then COURT SELECT runs
+  again. Loss or final -> result 2 (to the title screen).
+- Difficulty: the option is 0x0C2361DC (0-7); the game plays with a copy at G+0x1E. Rounds use option +0/+1/+2/+3
+  (max 7) in the copy only; opening the main menu restores it.
+- The scoreboard takes names from a cache a rematch does not rebuild: 0x0C2421E0 (number), 0x0C24217C (16-byte names).
+- Captions: callback queued with 0x0C0336CA; 0x0C012C2C prints (r4 text, fr4 x, fr5 y, fr6 scale), 9 px per character
+  here; 0x0C012E6E sets the colour; 0x0C0EE2D0 draws a flat 4-corner panel.
+- Code and data: 0x8C18C560 (3124 bytes, limit 0xD00), the bottom of an 8 KB interrupt stack (switch routine 0x8C18E568). The stack
+  was still all zero after boot, offline matches and a network match.
+
+Tested in the emulator: wheel both ways, all descriptions, B back, draw, four wins to CHAMPION, loss, scoreboard names,
+return to the menu, pause menu, plain EXHIBITION with its own after-match menu, network login + challenge + match. Match results
+were forced by memory pokes, not played out. Not tested: an original character as the player, real hardware.
+
+## Open
+1. Bracket screen: built (tournament.s `bracket`, line table in asmpatch_tour.py `lines()`). Shown before round 1, after each win
+   and after the final. All of them seen in the emulator through four wins, with the depth values poked to 20/19/18. 4/3/2 (now in
+   the source; smaller = nearer) was seen only after round 1. Above our code the 8 KB stack was still all zero.
+2. Court change: tested 2026-12-20 (work/tour/mkbr.py writes the routes, work/tour/par.py runs them in parallel; run br1
+   first, alone: it saves state 3 at the first serve). `full`: two wins in a row in the real flow: bracket -> player select
+   (choice confirmed by itself) -> COURT SELECT -> LAWN, then CLAY. r1-r3: each round on the next court, r3 into the FINAL
+   on CARPET. r4: CHAMPION + bracket -> title. lose: YOU LOSE -> title. The stack above our code was still zero in all
+   of them. (The first try failed only because br1 saved the state at court select: its press on the bracket screen came
+   too early.)
+3. Other matches (done 2026-12-20): the in-game stat table was not found, so asmpatch_tour.py STATS holds the 8 PLAYER SELECT
+   radar radii of each character, measured off screenshots (work/tour/radar.py). Their totals are all 176-195, so an
+   attack-minus-defence rating like Sports Club's makes every match a coin flip. Instead `pick` scores each side 0..63 at random
+   plus the sum of max(0, own stat i - other's stat i+1) round the chart. The higher score wins and a tie is a coin flip. Odds
+   (work/tour/ratings.py ring, k=1 R=64): 39-60 % against the field, 92 % at most in one pairing, so match-ups matter more than
+   the character. Seen in the emulator: all routes (r1-r4, full, lose) run with it, and the code ends at +0xC34 with the stack
+   above it still zero. Only one round's results were compared with the odds (one 10 % upset); there is no statistical check.
+4. Main-menu test routes: use one "down" for NETWORK (four "up" now lands on ORIGINAL CHARACTER).

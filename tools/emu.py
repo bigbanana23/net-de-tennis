@@ -46,14 +46,18 @@ local pending = nil
 local function exists(p) local f=io.open(p,"r") if f then f:close() return true end return false end
 local function request(kind, name)
   local req = syncdir .. "/req.txt"
-  local f = io.open(req .. ".tmp","w"); f:write(kind .. " " .. name .. " " .. frame); f:close()
-  os.rename(req .. ".tmp", req)
   local ack = syncdir .. "/ack.txt"
   local t0 = os.clock()
+  -- os.remove fails while Python still has the file open; a leftover ack would make later shots late
+  while exists(ack) do
+    os.remove(ack)
+    if os.clock() - t0 > 30 then break end
+  end
+  local f = io.open(req .. ".tmp","w"); f:write(kind .. " " .. name .. " " .. frame); f:close()
+  os.rename(req .. ".tmp", req)
   while not exists(ack) do
     if os.clock() - t0 > 30 then break end
   end
-  os.remove(ack)
 end
 local function setbtn(mask)
   flycast.input.releaseButtons(1, 0xFFFFFFFF ~ mask)

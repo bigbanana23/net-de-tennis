@@ -3,14 +3,8 @@
 wait 1900
 start
 wait 150
-up
-wait 60
-up
-wait 60
-up
-wait 60
-up
-wait 60
+down
+wait 276
 a
 wait 200
 shot netmenu

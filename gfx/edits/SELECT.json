@@ -27,5 +27,7 @@
  {"tex": 2, "find": [128, 80, 128, 30], "text": "HANDI-", "style": "shadow", "font": "ariblk", "size": 15, "fill": "#a8f0a8", "shadow": "#3030a0", "shadow_off": [2, 2]},
  {"tex": 2, "find": [128, 110, 128, 32], "text": "CAP", "style": "shadow", "font": "ariblk", "size": 15, "fill": "#a8f0a8", "shadow": "#3030a0", "shadow_off": [2, 2]},
  {"tex": 2, "find": [0, 160, 128, 34], "text": "DOUBLES", "style": "shadow", "font": "ariblk", "size": 15, "fill": "#a8f0a8", "shadow": "#3030a0", "shadow_off": [2, 2]},
- {"tex": 3, "find": [262, 246, 250, 30], "text": "NETWORK", "style": "shadow", "font": "ariblk", "size": 14, "fill": "#ffc0e0", "fill2": "#f070b0", "shadow": "#905070", "shadow_off": [0, 2]}
+ {"tex": 3, "find": [262, 246, 250, 30], "text": "NETWORK", "style": "shadow", "font": "ariblk", "size": 14, "fill": "#ffc0e0", "fill2": "#f070b0", "shadow": "#905070", "shadow_off": [0, 2]},
+ {"tex": 3, "box": [0, 408, 200, 28], "text": "TOURNAMENT", "style": "shadow", "font": "ariblk", "size": 14, "fill": "#ffe878", "fill2": "#f0b030", "shadow": "#806020", "shadow_off": [0, 2]},
+ {"tex": 3, "box": [0, 440, 510, 24], "text": "A 16-player knockout against the CPU.", "style": "plain", "font": "segoesb", "size": 13, "fill": "#d8f8f8"}
 ]}
