@@ -181,7 +181,8 @@
   CARPET by round, the bracket shows over the select screens' scrolling logos instead. The title gives a random netplay
   unlock the player lacks (Melody, dog, racket types, hidden colors, balloon faces). Checked in-game (work/tour/mkcourt.py).
   SAVE / LOAD keeps the unlock (work/tour/mksave.py -> c_save: saved to A-1, bytes cleared in RAM, LOAD brings
-  them back). Left: real hardware, an original character as the player. Details: docs/re/tournament.md.
+  them back). Original character as the player: works to CHAMPION (work/tour/mkoc.py oc5, 2026-12-20). Left: real
+  hardware. Details: docs/re/tournament.md.
 - **Release check (2026-12-20, build after 08d3b37)**: clean build; boot; tournament routes c_full, c_lose, c_exh,
   c_r4m, c_save; online challenge -> accept -> court select -> synchronized match on two consoles (pair.sh racc,
   chacc_a/b). Leftover Japanese in text/main.json is intentional: kana input tables, the name filter's word list

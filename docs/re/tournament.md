@@ -80,7 +80,14 @@ User ruling: the mode is a sixth entry on the main menu. It sits after SAVE / LO
 
 Tested in the emulator: wheel both ways, all descriptions, B back, draw, four wins to CHAMPION, loss, scoreboard names,
 return to the menu, pause menu, plain EXHIBITION with its own after-match menu, network login + challenge + match. Match results
-were forced by memory pokes, not played out. Not tested: an original character as the player, real hardware.
+were forced by memory pokes, not played out. Not tested: real hardware.
+
+Original character as the player (tested 2026-12-20, work/tour/mkoc.py -> oc5): the slots "1" / "2" are a hidden top row
+of PLAYER SELECT (cursor table 0x0C142E63: row 0 slots 3 and 5 = characters 17 and 18). They show only once a slot has been
+edited (spending its 40 points is enough; "Save now?" No keeps it in RAM). From Japan: right x3 (Mexico), up. With
+EDIT1 (17) the draw puts 17 at entry 0 ("YOU" in the bracket), every later round's PLAYER SELECT confirms EDIT1 again
+(P1 +0x10E = 17 in rounds 1-4), courts HARD LAWN CLAY CARPET, CHAMPION + reward + bracket -> title. The stack above
+the code was still zero. `pick` never sees 17/18: only entry 0 can hold them and the player's match is not simulated.
 
 ## Open
 1. Bracket screen: built (tournament.s `bracket`, line table in asmpatch_tour.py `lines()`). Shown before round 1, after each win
