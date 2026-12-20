@@ -175,7 +175,7 @@ Parsers are leaf functions reading 0x0C239D60 (p0 = first payload byte).
 | 6206 | 0x8C01C946 | 0x0C2374DC ← p0-3, 0x0C2374E0 ← p4-7 (money / points, LE32) | send 7207 |
 | 6207 | 0x8C01C95E | obj+0x3B38 ← p0-3 (play time) | send 7202 |
 | 6202 | 0x8C01C9B4 | obj[0x3B48]=p0 (rank; ≤19 displayed) | send 7204 |
-| 6204 | 0x8C01C9C4 | obj+0x3B44 ← p0-3 (ranking position) | send 7203 |
+| 6204 | 0x8C01C9C4 | obj+0x3B44 ← p0-3: u16 place, u16 player count ("NATIONAL RANK place of count", drawn at 0x8C025550) | send 7203 |
 | 6203 | 0x8C01C9D4 | obj+0x3B3C, +0x3B3E, +0x3B40 ← 3×LE16 (wins / losses / draws **[likely]**) | send 7205 |
 | 6205 | 0x8C01C89E | [n][text] → obj+0x0A74 | send 720A(0) |
 | 620A | 0x8C01E46A | [idx][n][text] → obj+0x3E8A+0xDB8+idx*256 (idx 0..4) | send 720A(idx+1); after idx 4: send 710E, "USER MESSAGE GET!", state 4 |

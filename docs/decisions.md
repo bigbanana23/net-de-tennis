@@ -11,6 +11,8 @@ The user pre-approved all work ("full approval to do everything you can"). Where
   - Network body text (lobby/room/genre descriptions, Terms): 10 px (Arial Narrow Bold; the Terms in Arial),
     white with a crisp 1-px black drop shadow and no outline (gfx.py style "shadow" on 1555 = crisp), like the
     original's pixel captions. A full outline at this size fused neighbouring letters into dark smears.
+- **Soft keyboard mode keys**: the FIND A PLAYER keyboard's one-cell 全/半 keys are labelled "F"/"H" (initials of the
+  registration keyboard's Full/Half), since no word fits 13 px at the keyboard's font size.
 - **Label alignment**: labels the game anchors at one edge are aligned to that edge: option rows left, Original Character rows right (against the colon). Everything else is centred.
 - **Units dropped**: the "セット"/"ゲーム" unit sprites after the option values are blanked, not translated, because the value is shared between singular and plural ("1 Sets" would be wrong).
 - **Yes/No**: the dialog splits on '・' and highlights fixed widths, so the strings are "Yes・  No  ". The '・' glyph is blanked in the font (tools/fontpatch.py).

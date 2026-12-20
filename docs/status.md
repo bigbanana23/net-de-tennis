@@ -77,13 +77,20 @@
 - Network body text restyled (2026-12-19): the 10 px descriptions (NETWK_B tex1/tex4) and Terms lines (NETWK_A tex1)
   were outlined and smeared in-game; now crisp white with a 1-px drop shadow (decisions.md). Checked in-game: room,
   FIND A PLAYER, Terms. Font audit: buttons/captions Impact 14/16 throughout, body text 10 px throughout.
-- Seen after a battle: the FIND A PLAYER soft keyboard still shows the Japanese mode keys (全 半 かな カナ 英大 英小).
+- FIND A PLAYER soft keyboard: its mode keys are a second set in SOFTKEY tex0's top row (16-px cells, upside-down),
+  separate from the registration keyboard's tex1 labels. Now F / H / Hira / Kata / ABC / abc (one-cell keys get
+  the initials: no word fits 13 px at the keyboard's size-7 font). Checked in-game (work/net/find1b.txt, shot f3).
+- Plaza menu "NATIONAL RANK 15 of 0": 6204 is two u16s (place, player count), the server sent one u32. Fixed in
+  capcomd (count = registered users); not yet seen in-game.
+- Emulator pitfall (2026-12-19): every Flycast run now ends as a stuck process (one thread, "no running instance"
+  to taskkill, can't be stopped) that keeps its sockets. A stuck run holding the game's DNS source port (1841,
+  1857 seen) eats the DNS replies of later runs, which then hang on "Dialing...". Reboot to clear them.
 - Offline tournament: tools/asmpatch_tour.py (not written yet); work/flycast_tour, work/tour.
 
 ## Next
 - Netplay: AUTO MATCH, challenges and chat; the mode-13 register-opponent prompt (string M0070 "さん" is the
   honorific after a name, blank in English on purpose).
-- FIND A PLAYER soft keyboard mode keys (see above): decide whether to translate them or leave them.
+- After a reboot (stuck Flycasts gone): check "NATIONAL RANK n of N" on the plaza menu (route work/net/login1.txt).
 - Check the lobby graphics in-game (NETWK_B buttons, status, genre, CAPCOM INFO header): the lobby
   is reachable now (routes above). Run the spritelog build through it to get the exact sprite rectangles. Menu input
   drops presses: use 60-90-frame waits.

@@ -447,7 +447,8 @@ class Client:
         elif cmd == 0x7202:
             S(0x6202, bytes([min(19, U.get(self.uid).get('wins', 0) // 5)]))
         elif cmd == 0x7204:
-            S(0x6204, struct.pack('<I', self.ranking()))
+            # obj+0x3B44: low u16 = this player's place, high u16 = number of players ("15 of 16")
+            S(0x6204, struct.pack('<HH', self.ranking(), len(self.srv.users.db)))
         elif cmd == 0x7203:
             u = U.get(self.uid)
             S(0x6203, struct.pack('<HHH', u['wins'], u['losses'], u['draws']))

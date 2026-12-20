@@ -8,6 +8,13 @@
  {"tex": 1, "box": [2, 113, 28, 14], "clear": "rows", "orient": "flipv", "text": "Half", "style": "plain", "font": "arialbd", "size": 7, "fill": "#ffffff"},
  {"tex": 1, "box": [34, 113, 61, 14], "clear": "rows", "orient": "flipv", "text": "Romaji Input", "style": "plain", "font": "arialbd", "size": 7, "fill": "#ffffff"},
 
+ {"tex": 0, "box": [2, 1, 13, 14], "clear": "rowmode", "orient": "flipv", "text": "F", "style": "plain", "font": "arialbd", "size": 7, "fill": "#ffffff"},
+ {"tex": 0, "box": [18, 1, 13, 14], "clear": "rowmode", "orient": "flipv", "text": "H", "style": "plain", "font": "arialbd", "size": 7, "fill": "#ffffff"},
+ {"tex": 0, "box": [34, 1, 29, 14], "clear": "rows", "orient": "flipv", "text": "Hira", "style": "plain", "font": "arialbd", "size": 7, "fill": "#ffffff"},
+ {"tex": 0, "box": [66, 1, 29, 14], "clear": "rows", "orient": "flipv", "text": "Kata", "style": "plain", "font": "arialbd", "size": 7, "fill": "#ffffff"},
+ {"tex": 0, "box": [98, 1, 29, 14], "clear": "rows", "orient": "flipv", "text": "ABC", "style": "plain", "font": "arialbd", "size": 7, "fill": "#ffffff"},
+ {"tex": 0, "box": [130, 1, 29, 14], "clear": "rows", "orient": "flipv", "text": "abc", "style": "plain", "font": "arialbd", "size": 7, "fill": "#ffffff"},
+
  {"tex": 1, "box": [176, 217, 70, 37], "clear": "cols", "text": "INFO", "style": "outline_shadow", "font": "ariblk", "size": 18, "fill": "#ff1030", "edge": "#1a2a8a", "edge_w": 1.5, "shadow": "#7080b0", "shadow_off": [2, 2]},
 
  {"tex": 0, "box": [241, 89, 15, 30], "clear": "cols", "orient": "transverse", "text": "Delete", "style": "plain", "font": "arialbd", "size": 7, "fill": "#ffffff"},
