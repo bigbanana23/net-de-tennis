@@ -174,8 +174,8 @@
   is reachable now (routes above). Run the spritelog build through it to get the exact sprite rectangles. Menu input
   drops presses: use 60-90-frame waits.
 - Optional graphics: TITLE logo, ねっとdeテニス logo in NETWK_B tex2, the yellow bar behind DRAMATIC BATTLE (NETWK_B tex1, lost when cleared), PLPARAM/PLSEL if any Japanese is left.
-- Offline single-player tournament (asm patch): not started; game-flow notes, the likely hook and the open
-  questions are in docs/re/tournament.md.
+- Offline single-player tournament (asm patch): feasible, not started. Swapping the CPU opponent between matches was
+  tested in the emulator; hook, Capcom Sports Club's rules, plan and open questions are in docs/re/tournament.md.
 - Text polish: check the ID/handle dialogs listed above with the server running. (The translator UNSURE notes
   were only in agent reports and were not kept. VMU save names: done.) (The '・' in "Yes・ No" is blanked in the font: done.)
 - SLW compressor is about 5% larger than the original. That is fine (files grow on disc), but optimal parsing would shrink them.
