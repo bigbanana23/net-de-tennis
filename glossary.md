@@ -7,7 +7,7 @@
 - Text is drawn with a fixed-width font: every ASCII char = 1 cell, every full-width char = 2 cells.
   The `width` column is the original display width in cells; stay at or under it (lint hard cap = width, +2 for widths over 8).
 - Plain ASCII only. Allowed full-width glyphs (special meaning in-game): ＃ (inserted name), ＄ (heart),
-  ＜ (angry mark), ＞ (sweat/sad mark), ＾ (happy mark), ・ (Yes/No separator, required in every はい・いいえ), ♪ ☆ ～.
+  ＜ (angry mark), ＞ (sweat/sad mark), ＾ (happy mark), ・ (Yes/No separator, required in every はい・いいえ), ♪ ☆. (～ is written as ASCII ~.)
 - Keep printf placeholders (%d, %4d, %s ...) exactly, in the same order.
 - Fragments: many lines are pieces of one sentence drawn on consecutive rows or around a value
   (a port name, a number, a handle). Translate each piece so the assembled lines read naturally; neighbouring ids are the other pieces.

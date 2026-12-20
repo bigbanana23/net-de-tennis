@@ -91,8 +91,10 @@ def lp(s):
     return bytes([len(s)]) + s
 
 
-def fullwidth(s):
-    return ''.join('\u3000' if c == ' ' else chr(ord(c) + 0xFEE0) if '!' <= c <= '~' else c for c in s)
+def coloured(s, colour=7):
+    """Info-screen line (drawn by 0x8C025D08): every character is preceded by colour + 4 (a value
+    below 4 ends the line). At most 36 half-width columns."""
+    return b''.join(bytes([colour + 4]) + c.encode('cp932', 'replace') for c in s[:36])
 
 
 def unplus53(b):
@@ -277,8 +279,11 @@ class Client:
         for q in self.srv.search.values():
             if self in q:
                 q.remove(self)
-        if self.room is not None:
-            self.srv.rooms.get(self.room, set()).discard(self)
+        self.leave_room()               # also updates the player count the others see
+        if self.challenged_by is not None:
+            # left with the challenge popup open: the challenger waits for 6505 without a timeout
+            self.challenged_by.send(0x6505, b'\x02')
+            self.challenged_by = None
         m = self.match
         if m and not m.done:
             o = m.other(self)
@@ -426,8 +431,7 @@ class Client:
                      'Search for an opponent from a plaza,',
                      'or challenge a friend by Capcom ID.',
                      'Have fun!']
-            # the info screen draws these lines 2 bytes per character: send full-width Shift-JIS
-            S(0x620A, bytes([i]) + lp(fullwidth(lines[i] if i < len(lines) else '')))
+            S(0x620A, bytes([i]) + lp(coloured(lines[i] if i < len(lines) else '')))
         elif cmd == 0x710E:
             log('%s login complete (handle %r)' % (self.tag(), sj(self.handle)))
         # ---- plaza / rooms
@@ -522,6 +526,8 @@ class Client:
             ans = p[6] if len(p) > 6 else 0
             if ch is None or ch.closed:
                 log('%s answer to a challenge nobody is waiting for' % self.tag())
+                if ans == 1:
+                    S(0x6704, b'\x01')      # accepted, but the challenger left: abort the match setup
                 return
             if ans == 1:
                 Match(ch, self)

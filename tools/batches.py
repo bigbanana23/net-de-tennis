@@ -109,7 +109,7 @@ def check(b, quiet=False):
         errs.append('missing ids: %s' % sorted(miss))
     if extra:
         errs.append('unknown ids: %s' % sorted(extra))
-    ok_fw = set('＃＄＜＞＾・♪☆～')
+    ok_fw = set('＃＄＜＞＾・♪☆')
     for k, v in out.items():
         if k not in inp:
             continue

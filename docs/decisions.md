@@ -22,6 +22,11 @@ The user pre-approved all work ("full approval to do everything you can"). Where
 - **Yes/No**: the dialog splits on '・' and highlights fixed widths, so the strings are "Yes・  No  ". The '・' glyph is blanked in the font (tools/fontpatch.py).
 - **Online play**: Capcom's server is emulated (server/). The original battle link was a modem call between the consoles (KDD). Flycast's modem only supports PPP, so the link is patched to run over the existing lobby TCP connection, with the server relaying the bytes (tools/asmpatch.py; see docs/re/protocol.md).
 - **Offline tournament**: added as an asm patch (tools/asmpatch_tour.py, docs/re/tournament.md).
+- **Half-width text everywhere** (user ruling 2026-12-20): no full-width letters or digits. The game's two
+  ASCII -> full-width converters are plain copies now (asmpatch "Half-width text everywhere"; fixed x values
+  in tools/msgpos.py FLOATS), the soft keyboard is full-width only on the kana pages, speech uses ASCII `~`
+  (the font's half-width `~` was an overline: redrawn in tools/fontpatch.py). Still full-width on purpose:
+  the icon glyphs ＃ ＄ ＜ ＞ ＾ ♪ ☆ (glossary.md), which are not text.
 - **Soft keyboard start page**: text fields (handle, chat, comments) open on half-width ABC instead of
   full-width Hiragana (asmpatch "soft keyboard starts on ABC"); players can still switch to kana.
 - **Screen headers on the blue circle rows** (NETWORK, GAME OPTIONS, BUTTON CONFIG, BALLOON SETTINGS,

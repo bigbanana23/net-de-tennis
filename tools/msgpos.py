@@ -32,6 +32,18 @@ RIGHT_EDGE = {'M0679', 'M0780'}
 FLOATS = {
     0x8C014F00: (200.0, 235.0),   # M0037 label x
     0x8C014F10: (380.0, 345.0),   # port name / "None" x
+    # Capcom IDs and timers are half-width now (asmpatch "half-width"): 12 px per digit, not 24.
+    0x8C019108: (332.0, 344.0),   # "Capcom ID:" + opponent's ID (one space after the label)
+    0x8C019370: (332.0, 344.0),
+    0x8C02AA34: (332.0, 344.0),
+    0x8C027BB0: (248.0, 284.0),   # own ID on a line of its own, centred
+    0x8C026FD0: (360.0, 396.0),   # PLAYER STATUS: own ID, centred in its box
+    0x8C0280AC: (104.0, 140.0),   # OPPONENT'S CAPCOM ID box
+    0x8C0285A4: (462.0, 474.0),   # challenge popup timer (2 digits in a box)
+    0x8C028FF8: (540.0, 552.0),   # timer (2 digits in a box)
+    0x8C02A258: (308.0, 314.0),   # 1-digit timer
+    0x8C032DB8: (400.0, 424.0),   # player select "Left" (M0954) ...
+    0x8C032DCC: (450.0, 484.0),   # ... and its "19.65 sec"
 }
 
 

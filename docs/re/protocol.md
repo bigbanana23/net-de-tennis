@@ -178,7 +178,7 @@ Parsers are leaf functions reading 0x0C239D60 (p0 = first payload byte).
 | 6204 | 0x8C01C9C4 | obj+0x3B44 ← p0-3: u16 place, u16 player count ("NATIONAL RANK place of count", drawn at 0x8C025550) | send 7203 |
 | 6203 | 0x8C01C9D4 | obj+0x3B3C, +0x3B3E, +0x3B40 ← 3×LE16 (wins / losses / draws **[likely]**) | send 7205 |
 | 6205 | 0x8C01C89E | [n][text] → obj+0x0A74 | send 720A(0) |
-| 620A | 0x8C01E46A | [idx][n][text] → obj+0x3E8A+0xDB8+idx*256 (idx 0..4) | send 720A(idx+1); after idx 4: send 710E, "USER MESSAGE GET!", state 4 |
+| 620A | 0x8C01E46A | [idx][n][text: every character is preceded by a byte colour+4; a byte < 4 ends the line; max 36 half-width columns, drawn by 0x8C025D08] → obj+0x3E8A+0xDB8+idx*256 (idx 0..4) | send 720A(idx+1); after idx 4: send 710E, "USER MESSAGE GET!", state 4 |
 
 ### 2.2 Plaza / room list
 

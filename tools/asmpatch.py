@@ -169,6 +169,62 @@ _lit(0x8C03E3B8, 0x43C00000, 0x43D10000, 'ui: centre Sets/Games value (384 -> 41
 PATCHES.append((0x8C02B232, '5403', '6403', 'ui: soft keyboard starts on ABC (routine 1)'))
 PATCHES.append((0x8C02B400, '5403', '6403', 'ui: soft keyboard starts on ABC (routine 2)'))
 
+# Half-width text everywhere (user ruling, docs/decisions.md). Two routines turned ASCII (Capcom IDs,
+# countdowns) into full-width Shift-JIS before drawing: 0x8C02AC58 (11 callers, pointer table
+# 0x8C13FED4) and 0x8C032C60 (player-select countdown, table M0955). Both are now a plain string
+# copy; the fixed x of each draw moves so the narrower text keeps its place (tools/msgpos.py FLOATS).
+_copy, _ = sh4asm.asm('''
+    cp: mov.b @r4+,r0
+        tst r0,r0
+        mov.b r0,@r5
+        bf/s cp
+        add #1,r5
+        rts
+        nop
+''', 0x8C02AC58)
+PATCHES.append((0x8C02AC58, 'e62fd62fc62fb62f224ffc7f14d3', _copy.hex(), 'ui: IDs/timers stay half-width'))
+PATCHES.append((0x8C032C60, '269719d01ba0090040667336028b', _copy.hex(), 'ui: countdown stays half-width'))
+# The countdown prints its own unit ("Left" is M0954); the longer format runs into the unused M0955.
+PATCHES.append((0x8C10FFD4, b'%2d.%02d'.hex() + '0000000081a681a6', b'%2d.%02d sec\0\0\0\0'.hex(),
+                'ui: countdown unit'))
+# Chat log: x advance after the sender's ID, in full-width cells (6 digits: 6.0 -> 3 + half a cell gap).
+_lit(0x8C013918, 0x40C00000, 0x40600000, 'ui: chat ID advance')
+
+# Soft keyboard: bit 2 of the page byte (+75) = full-width. It survived a switch from kana to ABC, and
+# the F key set it for ABC too. Now the page decides: kana = full-width, ABC/abc = half-width.
+# set_page (0x8C02BD00) sets the bit itself, the toggle (0x8C02BD26) does nothing (its tail holds the
+# rest of set_page), and the ABC/abc keys (0x8C02C2E8) clear the bit instead of keeping it.
+_page, _ = sh4asm.asm('''
+        mov.l @0x8C02BDE0,r5
+        mov.l @r5,r3
+        mov #75,r0
+        mov.b @(r0,r3),r1
+        mov #8,r2
+        and r2,r1
+        or r4,r1
+        mov #2,r2
+        cmp/ge r2,r4
+        bf kana
+        rts
+        mov.b r1,@(r0,r3)
+        .word 0xD331            ; 0x8C02BD18 is_full, unchanged
+        .word 0xE14B
+        .word 0x6032
+        .word 0x001C
+        .word 0x600C
+        .word 0x000B
+        .word 0xC904
+        rts                     ; 0x8C02BD26 toggle: no-op
+        nop
+kana:   mov #4,r2
+        or r2,r1
+        rts
+        mov.b r1,@(r0,r3)
+''', 0x8C02BD00)
+PATCHES.append((0x8C02BD00, '37d54be00ce252633c012921140352633c014b210b00140331d34be132601c000c600b0004c9'
+                '2ed24be004e122633c021a22', _page.hex(), 'ui: keyboard width follows the page'))
+PATCHES.append((0x8C02C2E8, '04e3', '00e3', 'ui: ABC keys clear full-width'))
+
 # VMU file headers (built at 0x8C01430A): the 16-byte VMU description (half-width kana) is copied
 # verbatim, so the English is space-padded to exactly 16 bytes. The 32-byte file-manager
 # descriptions are text/main.json M1411/M1412.

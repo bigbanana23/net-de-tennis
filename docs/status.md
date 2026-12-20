@@ -28,6 +28,11 @@
   instances played a synchronized singles match for 110 s with the battle bytes relayed over the lobby socket
   (PING/PONG/START, REDY/OK/START, then 20-byte input records).
 - AUTO MATCH in a room (7501) is answered with 6501 (fixed this session; untested in-game).
+- **Always test with our own DNS.** Flycast's built-in DNS sends direct7.capcom.co.jp to a public third-party
+  revival server (45.79.32.243). tools/emu.py now passes network:DNS=172.29.208.1 by default (NDT_DNS or --cfg
+  network:DNS=... to change). On 2026-12-20 one test run without it logged two TEST11 consoles in there.
+- Two-console runs: `work/net/pair.sh NAME routeA routeB`, routes from `work/net/mkchal.py`. Run state_a/state_b
+  once per build (they `save 1` at the call-charge prompt); the other routes `load 1` and skip 75 s of boot.
 - How to test (work/net): DNS `python server/dnsd.py --ip 172.29.208.1 --listen 172.29.208.1`, server
   `python server/capcomd.py --listen 172.29.208.1`, emulators `FLYCAST_DIR=work/flycast_netN python tools/emu.py
   build/netdetennis_en.gdi --route work/net/ROUTE --cfg network:DNS=172.29.208.1`. Routes: lobby2.txt (new registration
@@ -151,8 +156,16 @@
   without a single shot. No reboot needed: copy flycast.exe, emu.cfg and data/dc_nvmem.bin to a new folder
   and point FLYCAST_DIR at it (seven such copies ran in parallel without trouble). End routes with
   `wait 30` + `exit`: an exit request right after a shot can get lost, and the run then idles until its timeout.
-- Netplay: challenges and chat (a FIND A PLAYER challenge sent from inside a room also takes the 6406 path:
-  check it); the mode-13 register-opponent prompt (string M0070 "さん" is the
+- **Chat and challenges work (2026-12-20)**, checked with two consoles in Room 1-1: chat both ways; chat log with L; FIND A
+  PLAYER -> HERE COMES A NEW CHALLENGER -> ACCEPT -> synchronized match; DECLINE -> "Match was declined.";
+  challenged player drops out with the popup open -> "193994 is busy. Please try again later." (capcomd
+  now answers 6505 = 2; before, the challenger waited forever). Not run: the challenger leaving before the
+  other accepts (capcomd sends 6704), and a challenge from the plaza menu.
+- **Half-width text everywhere (2026-12-20, decisions.md)**: checked in-game: FIND A PLAYER, PLAYER STATUS,
+  popup and side-select timers, player-select "Left 18.41 sec", "... is busy." dialog, keyboard after a kana
+  excursion, CAPCOM INFO lines. Not seen in-game: the timer at 0x8C028FF8 and the dialogs with "Capcom ID:" + ID
+  (x 344, messages 20/21/31/59), in-match speech with the new "~".
+- Still open in netplay: the mode-13 register-opponent prompt (string M0070 "さん" is the
   honorific after a name, blank in English on purpose).
 - Check the lobby graphics in-game (NETWK_B buttons, status, genre, CAPCOM INFO header): the lobby
   is reachable now (routes above). Run the spritelog build through it to get the exact sprite rectangles. Menu input

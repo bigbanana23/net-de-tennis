@@ -12,6 +12,7 @@ Route file: one step per line, "<buttons> <frames>" e.g.
    shot name        (named screenshot)
    dump ADDR LEN name
    poke ADDR VAL [8|16|32]
+   save SLOT / load SLOT   (Flycast save state; only valid for the same build and FLYCAST_DIR)
    # comments
 A press without a frame count holds 4 frames then releases 8.
 
@@ -20,6 +21,9 @@ Exit code 0 ok, 3 smoke fail (all shots black/identical), 124 timeout.
 import argparse, ctypes, ctypes.wintypes as wt, os, subprocess, sys, time, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Flycast's built-in DNS resolves the game's lobby host to a public third-party server, so always
+# point it at our own dnsd.py. Override with --cfg network:DNS=IP or the NDT_DNS variable.
+DNS = os.environ.get('NDT_DNS', '172.29.208.1')
 FLY = os.environ.get('FLYCAST_DIR') or os.path.join(ROOT, 'tools', 'flycast')
 
 BTN = {'c': 0x1, 'b': 0x2, 'a': 0x4, 'start': 0x8, 'up': 0x10, 'down': 0x20, 'left': 0x40,
@@ -37,6 +41,7 @@ local shotn = 0
 local total = %(frames)d
 local every = %(every)d
 local exited = false
+local pending = nil
 
 local function exists(p) local f=io.open(p,"r") if f then f:close() return true end return false end
 local function request(kind, name)
@@ -54,8 +59,10 @@ local function setbtn(mask)
   flycast.input.releaseButtons(1, 0xFFFFFFFF ~ mask)
   if mask ~= 0 then flycast.input.pressButtons(1, mask) end
   local l = 0; local r = 0
-  if mask & 0x10000 ~= 0 then l = 255 end
-  if mask & 0x20000 ~= 0 then r = 255 end
+  if mask & 0x10000 ~= 0 then l = 65535 end   -- 16-bit trigger range
+  if mask & 0x20000 ~= 0 then r = 65535 end
+  pcall(flycast.input.setAxis, 1, 5, l)   -- analog triggers: axis 5 = L, 6 = R
+  pcall(flycast.input.setAxis, 1, 6, r)
 end
 local function dump(addr, len, name)
   local f = io.open(syncdir .. "/" .. name .. ".bin", "wb")
@@ -67,9 +74,23 @@ local function dump(addr, len, name)
 end
 
 flycast_callbacks = {
+  -- save states must run on the UI thread: from vblank (the emulation thread) they deadlock
+  overlay = function()
+    if pending then
+      local s = pending
+      pending = nil
+      if s[1] == "save" then flycast.emulator.saveState(s[2]) else flycast.emulator.loadState(s[2]) end
+    end
+  end,
   vblank = function()
-    if exited then return end   -- after the exit request stay idle, so Flycast can handle WM_CLOSE
     frame = frame + 1
+    if exited then   -- stay idle, so Flycast can handle WM_CLOSE; repeat the request in case it got lost
+      if frame %% 60 == 0 then
+        local f = io.open(syncdir .. "/req.txt", "w")
+        if f then f:write("exit end " .. frame); f:close() end
+      end
+      return
+    end
     if every > 0 and frame %% every == 0 then
       shotn = shotn + 1
       request("shot", string.format("f%%06d", frame))
@@ -89,7 +110,8 @@ flycast_callbacks = {
         if s[4] == 8 then flycast.memory.write8(s[2], s[3])
         elseif s[4] == 16 then flycast.memory.write16(s[2], s[3])
         else flycast.memory.write32(s[2], s[3]) end
-      elseif s[1] == "save" then flycast.emulator.saveState(s[2])
+      elseif s[1] == "save" or s[1] == "load" then   -- done by overlay(); idle meanwhile
+        pending = s; cur = 0; left = 60; setbtn(0)
       elseif s[1] == "exit" then request("exit", "end"); exited = true; return
       end
     end
@@ -116,8 +138,8 @@ def parse_route(lines):
             out.append(('dump', int(p[1], 0), int(p[2], 0), p[3]))
         elif k == 'poke':
             out.append(('poke', int(p[1], 0), int(p[2], 0), int(p[3]) if len(p) > 3 else 32))
-        elif k == 'save':
-            out.append(('save', int(p[1])))
+        elif k in ('save', 'load'):
+            out.append((k, int(p[1])))
         elif k == 'exit':
             out.append(('exit',))
         elif k == 'repeat':
@@ -148,8 +170,8 @@ def to_lua(steps):
             parts.append('{"dump",%d,%d,"%s"}' % s[1:])
         elif s[0] == 'poke':
             parts.append('{"poke",%d,%d,%d}' % s[1:])
-        elif s[0] == 'save':
-            parts.append('{"save",%d}' % s[1])
+        elif s[0] in ('save', 'load'):
+            parts.append('{"%s",%d}' % s)
         elif s[0] == 'exit':
             parts.append('{"exit"}')
     return 'return {\n' + ',\n'.join(parts) + '\n}\n'
@@ -225,6 +247,8 @@ def run(gdi, out, steps, frames, every, extra_cfg=(), visible=False, timeout=600
     cfg = ['config:rend.Resolution=480', 'window:width=640', 'window:height=480',
            'config:Dreamcast.AutoLoadState=no', 'config:Dreamcast.AutoSaveState=no',
            'window:fullscreen=no', 'window:maximized=no', 'config:aica.Volume=0'] + list(extra_cfg)
+    if not any(c.startswith('network:DNS=') for c in extra_cfg):
+        cfg.append('network:DNS=' + DNS)
     args = [os.path.join(FLY, 'flycast.exe'), '-config', ','.join(cfg), os.path.abspath(gdi)]
     p = subprocess.Popen(args, cwd=FLY)
     print('flycast pid', p.pid, flush=True)
