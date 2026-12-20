@@ -25,8 +25,8 @@ The user pre-approved all work ("full approval to do everything you can"). Where
 - **Soft keyboard start page**: text fields (handle, chat, comments) open on half-width ABC instead of
   full-width Hiragana (asmpatch "soft keyboard starts on ABC"); players can still switch to kana.
 - **Screen headers on the blue circle rows** (NETWORK, GAME OPTIONS, BUTTON CONFIG, BALLOON SETTINGS,
-  ORIGINAL CHARACTER, SAVE / LOAD, COURT/MODE/PLAYER/SPEED SELECT) are drawn 5 px higher (gfx "dy": -5):
-  centred, they sat low in the circles (user).
+  ORIGINAL CHARACTER, SAVE / LOAD, COURT/MODE/PLAYER/SPEED SELECT) are drawn 3 px higher (gfx "dy": -3):
+  centred, they sat low in the circles; at -5 they sat at the top (user).
 - **Home page browser**: the Japanese Dream Passport 3 is replaced by the English Dream Passport 2 from
   Sonic Adventure 2 (dreamcast-talk.com thread t=14611; SG_DPLDR.BIN is identical in both). Sega's files
   are not in git: put the archive's 2_DP.BIN, DPETC, DPFONT and DPTEX in assets/dp_en/ (git-ignored).

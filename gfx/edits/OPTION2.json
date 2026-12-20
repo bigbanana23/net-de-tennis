@@ -6,7 +6,7 @@
  {"tex": 0, "find": [68, 92, 84, 24], "rect": [68, 92, 84, 24], "text": "Balloon", "style": "plain", "font": "segoeb", "size": 13, "align": "left", "margin": 8},
  {"tex": 0, "find": [152, 92, 84, 24], "rect": [152, 92, 84, 24], "text": "Shot", "style": "plain", "font": "segoeb", "size": 13, "align": "left", "margin": 8},
  {"tex": 0, "find": [236, 92, 68, 24], "rect": [236, 92, 68, 24], "text": "Lob", "style": "plain", "font": "segoeb", "size": 13, "align": "left", "margin": 8},
- {"tex": 0, "find": [304, 76, 196, 44], "text": "BUTTON CONFIG", "style": "shadow", "font": "ariblk", "size": 17, "dy": -5, "fill": "#f8f080", "fill2": "#f070a8", "grad": "h", "shadow": "#202898", "shadow_off": [2, 2],
+ {"tex": 0, "find": [304, 76, 196, 44], "text": "BUTTON CONFIG", "style": "shadow", "font": "ariblk", "size": 17, "dy": -3, "fill": "#f8f080", "fill2": "#f070a8", "grad": "h", "shadow": "#202898", "shadow_off": [2, 2],
   "sprite": {"recs": ["8C14630B"], "u": 0, "v": 352, "w": 240}},
  {"tex": 0, "find": [0, 116, 428, 40], "text": "Balloons can only be used in Network Battles.\nPorts C and D cannot be used in Network Battles.", "style": "plain", "font": "segoeb", "size": 13,
   "sprite": {"recs": ["8C14644B+xy"], "u": 0, "v": 400, "w": 472, "anchor": "center"}},
@@ -14,7 +14,7 @@
   "sprite": {"recs": ["8C146479"]}},
  {"tex": 0, "find": [0, 180, 208, 24], "text": "DC Controller: Type", "style": "plain", "font": "segoeb", "size": 13, "align": "left", "margin": 12,
   "sprite": {"recs": ["8C146475"]}},
- {"tex": 0, "find": [0, 204, 200, 40], "text": "BALLOON SETTINGS", "style": "shadow", "font": "ariblk", "size": 17, "dy": -5, "fill": "#f8f080", "fill2": "#f070a8", "grad": "h", "shadow": "#202898", "shadow_off": [2, 2],
+ {"tex": 0, "find": [0, 204, 200, 40], "text": "BALLOON SETTINGS", "style": "shadow", "font": "ariblk", "size": 17, "dy": -3, "fill": "#f8f080", "fill2": "#f070a8", "grad": "h", "shadow": "#202898", "shadow_off": [2, 2],
   "sprite": {"recs": ["8C146315"], "u": 0, "v": 312, "w": 280}},
  {"tex": 0, "find": [372, 204, 60, 32], "rect": [368, 204, 56, 32], "text": "OK", "style": "plain", "font": "segoeb", "size": 13}
 ]}
