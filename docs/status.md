@@ -81,7 +81,9 @@
   separate from the registration keyboard's tex1 labels. Now F / H / Hira / Kata / ABC / abc (one-cell keys get
   the initials: no word fits 13 px at the keyboard's size-7 font). Checked in-game (work/net/find1b.txt, shot f3).
 - Plaza menu "NATIONAL RANK 15 of 0": 6204 is two u16s (place, player count), the server sent one u32. Fixed in
-  capcomd (count = registered users); not yet seen in-game.
+  capcomd (count = registered users). Checked in-game: "NATIONAL RANK 1 of 16" (work/net/login1.txt, shot c4).
+  That run left a stuck Flycast again (one thread, survives Stop-Process), but this time it held no UDP 1841/1857
+  socket.
 - Emulator pitfall (2026-12-19): every Flycast run now ends as a stuck process (one thread, "no running instance"
   to taskkill, can't be stopped) that keeps its sockets. A stuck run holding the game's DNS source port (1841,
   1857 seen) eats the DNS replies of later runs, which then hang on "Dialing...". Reboot to clear them.
@@ -95,9 +97,12 @@
   (work/net/ipgdi.py) also hangs at "Dialing...". Offline runs also leave a stuck process now. Reboot first.
 
 ## Next
+- **Cleanup (user request, 2026-12-19): the graphical text on the netplay screens is hard to read. Revise it**
+  The user named the plaza menu: the HANDLE and NATIONAL RANK labels, and the descriptions next to the buttons
+  ("Play now! Any opponent level" etc., the 10 px body text in NETWK_B tex1/tex4). Try a larger or bolder pixel
+  font, more contrast and less shadow, then check it in-game (route work/net/login1.txt, shots c4/c5).
 - Netplay: AUTO MATCH, challenges and chat; the mode-13 register-opponent prompt (string M0070 "さん" is the
   honorific after a name, blank in English on purpose).
-- After a reboot (stuck Flycasts gone): check "NATIONAL RANK n of N" on the plaza menu (route work/net/login1.txt).
 - Check the lobby graphics in-game (NETWK_B buttons, status, genre, CAPCOM INFO header): the lobby
   is reachable now (routes above). Run the spritelog build through it to get the exact sprite rectangles. Menu input
   drops presses: use 60-90-frame waits.
