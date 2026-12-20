@@ -52,16 +52,31 @@ User ruling: the mode is a sixth entry on the main menu. It sits after SAVE / LO
   goes to the title menu.
 - Player select: once the player has chosen (+0x115), 16 characters are shuffled into a bracket (player = entry 0) and
   the opponent (entry 1) is confirmed through the game's own routine 0x0C03B1B4.
-- After a match: win -> the other matches are decided by a stats duel (below), bracket screen, result 1 ("Back to Player Select"):
-  `phase2` restores the player's choice (`keep`/`regs`) and confirms it with the next opponent, then COURT SELECT runs
-  again. Loss or final -> result 2 (to the title screen).
+- After a match: win -> the other matches are decided by a stats duel (below), YOU WIN, result 1 ("Back to Player Select"):
+  `phase2` restores the player's choice (`keep`/`regs`) and confirms it with the next opponent. Loss -> result 2 (title).
+  Final won -> reward (below), CHAMPION, the champion bracket (opaque: nothing draws the logos in the match phase), title.
+- No court choice (user ruling, as in Sports Club): round n plays on court n, HARD LAWN CLAY CARPET. In phase 3 `phase3`
+  shows the bracket until A (msg 4), then writes M+0x1A (court cursor) = round, clears M+6/M+7 and jumps to step 2 with
+  countdown M+2 = 34 (the game's A press sets 120; at 33 it plays sound 8, at 0 it loads the match). Step 0 (fade-in)
+  never runs, so the screen goes black straight from the bracket. Court select's draw callback (0x0C03B634, queued by
+  0x8C03B6C2 for phase 3, literal 0x8C03B72C) is replaced by `court_draw`, which skips it in the tournament.
+- Select-screen backdrop: 0x0C03B67A runs after every phase below 4: it queues the phase's draw (0 0x0C03ADC8, 1 0x0C03ADDE,
+  2 0x0C03B59E, 3 0x0C03B634), then 0x0C038E3C scrolls the 4x4 logo tiles (0x0C24205C) and queues their draw 0x0C038C8E.
+  The bracket in phase 3 lies over them with a see-through panel: 0x0C0EE360 is 0x0C0EE2D0 in the translucent list
+  (header 0x0C14A33C, list type 2), colour BACK_T 0x80101848.
+- Reward for the title: the netplay unlocks live in the save block 0x0C2361CC: +0xA0 Melody, +0xA1 balloon faces (count,
+  13 max), +0xA2 hidden colors, +0xA3 racket types, +0xA4 dog. A network login (0x8C01BC9C) works them out from the player's
+  record (faces = battles / 5; net+0x559C >= 20 colors, >= 40 Melody; net+0x3B48 >= 15 racket, >= 19 dog), raises the
+  ones that are new (0x8C015F4A) and shows the popup 0x8C01601C (one line per flag at 0x0C239B74, text table 0x0C13FCF8 =
+  M0071-M0075). `reward` gives one the player lacks, at random (faces: all 13 at once), and the CHAMPION panel prints its
+  line from the same table plus "Save it on SAVE / LOAD." Nothing is left once all five are owned (no line then).
 - Difficulty: the option is 0x0C2361DC (0-7); the game plays with a copy at G+0x1E. Rounds use option +0/+1/+2/+3
   (max 7) in the copy only; opening the main menu restores it.
 - The scoreboard takes names from a cache a rematch does not rebuild: 0x0C2421E0 (number), 0x0C24217C (16-byte names).
 - Captions: callback queued with 0x0C0336CA; 0x0C012C2C prints (r4 text, fr4 x, fr5 y, fr6 scale), 9 px per character
   here; 0x0C012E6E sets the colour; 0x0C0EE2D0 draws a flat 4-corner panel.
-- Code and data: 0x8C18C560 (3124 bytes, limit 0xD00), the bottom of an 8 KB interrupt stack (switch routine 0x8C18E568). The stack
-  was still all zero after boot, offline matches and a network match.
+- Code and data: 0x8C18C560 (3476 bytes, limit 0xE00), the bottom of an 8 KB interrupt stack (switch routine 0x8C18E568). The stack
+  was still all zero after boot, offline matches and a network match (work/tour/stkdepth.py: 0 bytes used in every dump).
 
 Tested in the emulator: wheel both ways, all descriptions, B back, draw, four wins to CHAMPION, loss, scoreboard names,
 return to the menu, pause menu, plain EXHIBITION with its own after-match menu, network login + challenge + match. Match results
@@ -85,3 +100,10 @@ were forced by memory pokes, not played out. Not tested: an original character a
    the character. Seen in the emulator: all routes (r1-r4, full, lose) run with it, and the code ends at +0xC34 with the stack
    above it still zero. Only one round's results were compared with the odds (one 10 % upset); there is no statistical check.
 4. Main-menu test routes: use one "down" for NETWORK (four "up" now lands on ORIGINAL CHARACTER).
+5. Fixed courts, logo backdrop and reward (2026-12-20), routes from work/tour/mkcourt.py (c_br1 alone first, copy its state 3
+   to work/flycast_tour2, then `par.py c_full c_r4 c_r4all c_r4m c_lose`). Seen: c_full three wins in a row on HARD, LAWN,
+   CLAY, then the FINAL on CARPET, no COURT SELECT, bracket over the scrolling logos each time; c_r4 reward "Balloon faces
+   added" (save +0xA1 = 13); c_r4m all but Melody owned -> "Melody appears!", then Melody (LOVE) on PLAYER SELECT; c_r4all
+   no reward line; c_lose; c_exh: plain EXHIBITION still has COURT SELECT. Not checked: that SAVE / LOAD really writes the
+   unlock bytes to the VMU file (the save block also holds the options, so it should).
+   The earlier rN/full routes (mkbr.py) press through COURT SELECT and no longer fit.

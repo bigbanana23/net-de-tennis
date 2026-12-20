@@ -15,10 +15,21 @@ if HERE not in sys.path:
 import sh4asm
 
 ORG = 0x8C18C560
-LIMIT = 0xD00                 # bytes of the 8 KB stack area we may use (all of it stayed zero in every test run)
+LIMIT = 0xE00                 # bytes of the 8 KB stack area we may use (all of it stayed zero in every test run,
+                              # work/tour/stkdepth.py; 4.5 KB stay free for the stack)
 
 ROUNDS = [b'ROUND OF 16', b'QUARTERFINAL', b'SEMIFINAL', b'FINAL']
 RAISE = [0, 1, 2, 3]          # stars added to the Difficulty option, per round (max 7)
+
+# Netplay unlocks, in the order of the game's message table 0x0C13FCF8 (M0071-M0075): (byte in the save block
+# 0x0C2361CC, value when fully unlocked). A network login raises them from the player's record (0x8C01BC9C):
+# balloon faces = battles / 5 up to 13, hidden colors and Melody at 20 / 40, racket types and the dog at 15 / 19.
+# Winning the tournament gives one the player does not have yet, chosen at random (tournament.s `reward`).
+UNLOCKS = [(0xA1, 13),        # Balloon faces added (all 13)
+           (0xA2, 1),         # Hidden colors unlocked
+           (0xA0, 1),         # Melody appears!
+           (0xA3, 1),         # Racket types unlocked
+           (0xA4, 1)]         # You can add a dog
 
 # The PLAYER SELECT radar of each character, read off the screen in pixels (work/tour/radar.py; the table itself
 # was not found). Order POWER GUTS FOOTWORK MIRACLE CONTROL VOLLEY BACKHAND SPIN, clockwise from the top right.
@@ -57,7 +68,9 @@ def panel(x0, y0, x1, y1, argb=0xFF202878, z=4.0):
 NAME_X, RIGHT_X, NAME_Y, ROW = 32, 536, 54, 44
 LINE_Y = NAME_Y + 10                             # level with the middle of a name
 COLS = [116, 148, 184, 224, 320]                 # where each round's lines start, and the centre
-Z = [4.0, 3.0, 2.0]                              # background, grey, gold lines (smaller = nearer; the fade is below 18)
+BACK_T = 0x80101848                              # bracket background in phase 3, see-through over the scrolling logos
+P3_COUNT = 34                                    # court select step 2 countdown after the bracket (game: 120; 33 = sound)
+Z = [4.0, 3.0, 2.0]                             # background, grey, gold lines (smaller = nearer; the fade is below 18)
 
 
 def lines():
@@ -109,10 +122,14 @@ def build(exe):
     put('keep', bytes(4))
     put('regs', b''.join(struct.pack('<I', 0x0C1B4120 + o) for o in (0x64, 0xD1, 0x10E, 0x162)), 4)
     put('quad', bytes(64), 4)
+    put('rpoly', struct.pack('<I', 0x0C0EE2D0), 4)   # polygon routine `rect` calls (opaque, or translucent 0x0C0EE360)
     put('lines', lines())
     put('labels', rd(LABELS, 25) + LABEL)
     put('descs', rd(DESCS, 30) + DESC + rd(DESCS + 30, 6))
     put('raise', bytes(RAISE))
+    put('prize', b'\xff')     # unlock won with the title (index into the game's table 0x0C13FCF8), 0xFF none
+    put('unlock', b''.join(bytes(u) for u in UNLOCKS))
+    put('s_keep', b'Save it on SAVE / LOAD.\0')
     put('stats', b''.join(bytes(r) for r in STATS))
     put('vs', b'vs \0')
     put('buf', bytes(24))
@@ -132,7 +149,8 @@ def build(exe):
     put('panel1', panel(120, 136, 520, 346), 4)     # after-match message
 
     src = open(os.path.join(HERE, 'tournament.s')).read()
-    for k, v in [('NAME_X', NAME_X), ('RIGHT_X', RIGHT_X), ('NAME_Y', NAME_Y)] + [
+    for k, v in [('NAME_X', NAME_X), ('RIGHT_X', RIGHT_X), ('NAME_Y', NAME_Y), ('P3_COUNT', P3_COUNT),
+                 ('BACK_T', '0x%08X' % BACK_T)] + [
             ('Z%d' % i, struct.unpack('<I', struct.pack('<f', z))[0]) for i, z in enumerate(Z)]:
         src = src.replace('{%s}' % k, str(v))
     for k in sorted(sym, key=len, reverse=True):
@@ -174,6 +192,7 @@ def apply(exe):
     lit(0x8C142E8C, 0x0C02F946, s['phase0'], 'mode select')
     lit(0x8C142E94, 0x0C02FF08, s['phase2'], 'player select')
     lit(0x8C142E98, 0x0C030E68, s['phase3'], 'court select')
+    lit(0x8C03B72C, 0x0C03B634, s['court_draw'], 'court select draw callback')
     # after-match menu
     lit(0x8C04CA98, 0x0C02F08C, s['after'], 'after-match menu')
     print('tournament: %d bytes at %08X' % (len(blob), ORG))

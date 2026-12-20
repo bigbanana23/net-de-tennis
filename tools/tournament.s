@@ -183,20 +183,22 @@ p2_drawn:
     bra p2_orig
     nop
 
-; ---- phase 3, court select: caption with the round and the opponent
+; ---- phase 3, court select. Tournament: no choice. The bracket shows (over the select screens' scrolling logos)
+; until A, then the court of this round (HARD LAWN CLAY CARPET, as in Sports Club) is set and the game's own
+; step 2 (countdown, then load the match) runs with the bracket still on screen.
 phase3:
     mov.l @L_flag,r1
     mov.b @r1,r0
     tst r0,r0
     bt p3_orig
     sts.l pr,@-r15
-    mov.l @L_intro,r1           ; the new bracket comes first, until A
-    mov.b @r1,r0
-    tst r0,r0
-    bf p3_court
     mov.l @L_msg,r1
     mov #4,r0
     mov.b r0,@r1
+    mov.l @L_intro,r1           ; the bracket, until A
+    mov.b @r1,r0
+    tst r0,r0
+    bf p3_court
     mov.l @L_wait,r0
     jsr @r0
     nop
@@ -206,9 +208,26 @@ phase3:
     rts
     nop
 p3_court:
-    mov.l @L_msg,r1
+    mov.l @L_Mp,r1
+    mov.l @r1,r1
+    mov.b @(1,r1),r0
+    mov #2,r2
+    cmp/ge r2,r0
+    bt p3_queue
+    mov.l @L_round,r2           ; court = round
+    mov.b @r2,r0
+    and #3,r0
+    mov r0,r2
+    mov #0x1A,r0
+    mov.b r2,@(r0,r1)
     mov #0,r0
-    mov.b r0,@r1
+    mov.b r0,@(6,r1)
+    mov.b r0,@(7,r1)
+    mov #2,r0
+    mov.b r0,@(1,r1)
+    mov #{P3_COUNT},r0
+    mov.b r0,@(2,r1)
+p3_queue:
     mov.l @L_caption,r4
     mov.l @L_queue,r0
     jsr @r0
@@ -217,6 +236,19 @@ p3_court:
 p3_orig:
     mov.l @L_phase3,r0
     jmp @r0
+    nop
+
+; ---- court select's draw callback: not in the tournament
+court_draw:
+    mov.l @L_flag,r1
+    mov.b @r1,r0
+    tst r0,r0
+    bf cd_off
+    mov.l @L_courtdraw,r0
+    jmp @r0
+    nop
+cd_off:
+    rts
     nop
 
     .align 4
@@ -229,6 +261,7 @@ L_keep:    .long {keep}
 L_regs:    .long {regs}
 L_phase2:  .long 0x0C02FF08
 L_phase3:  .long 0x0C030E68
+L_courtdraw: .long 0x0C03B634
 L_confirm: .long 0x0C03B1B4
 L_flag:    .long {flag}
 L_drawn:   .long {drawn}
@@ -328,6 +361,76 @@ random:
     mov #-16,r1
     rts
     shld r1,r0
+
+; ---- after the final: one random netplay unlock the player does not have yet (save block 0x0C2361CC, the same
+; bytes a network login raises). prize = its index in the game's message table 0x0C13FCF8, 0xFF if all are owned.
+reward:
+    sts.l pr,@-r15
+    mov.l r8,@-r15
+    mov.l r9,@-r15
+    mov.l @D_save,r8
+    mov.l @D_unlock,r9          ; 5 x (save offset, full value)
+    mov #0,r6                   ; bit i = not owned yet
+    mov #0,r7                   ; how many
+    mov #0,r2
+rw_scan:
+    mov r2,r0
+    add r0,r0
+    mov.b @(r0,r9),r1           ; offset
+    extu.b r1,r1
+    add #1,r0
+    mov.b @(r0,r9),r3           ; full value
+    mov r1,r0
+    mov.b @(r0,r8),r1
+    cmp/ge r3,r1
+    bt rw_next
+    add #1,r7
+    mov #1,r1
+    shld r2,r1
+    or r1,r6
+rw_next:
+    add #1,r2
+    mov r2,r0
+    cmp/eq #5,r0
+    bf rw_scan
+    mov #-1,r2
+    tst r7,r7
+    bt rw_done
+    bsr random                  ; r0 = 0..32767 (keeps r6 r7)
+    nop
+    .word 0x0707                ; mul.l r0,r7
+    .word 0x001A                ; sts macl,r0
+    mov #-15,r1
+    shld r1,r0                  ; k = 0..count-1
+    mov #0,r2
+rw_find:
+    mov #1,r1
+    shld r2,r1
+    tst r1,r6
+    bt rw_skip
+    tst r0,r0
+    bt rw_found
+    add #-1,r0
+rw_skip:
+    bra rw_find
+    add #1,r2
+rw_found:
+    mov r2,r0
+    add r0,r0
+    mov.b @(r0,r9),r1
+    extu.b r1,r1
+    add #1,r0
+    mov.b @(r0,r9),r3
+    mov r1,r0
+    mov.b r3,@(r0,r8)
+rw_done:
+    mov.l @D_prize,r1
+    mov.b r2,@r1
+    mov.l @r15+,r9
+    mov.l @r15+,r8
+    lds.l @r15+,pr
+    rts
+    nop
 
 ; ---- entry 1 is the next opponent: character and difficulty of this round
 opponent:
@@ -516,6 +619,9 @@ D_opt:   .long 0x0C2361DC
 D_cache: .long 0x0C2421E0
 D_name2: .long 0x0C24218C
 D_names: .long 0x0C145760
+D_save:  .long 0x0C2361CC
+D_unlock: .long {unlock}
+D_prize: .long {prize}
 
 ; ---- after a match, instead of the rematch menu. Returns -1 wait, 1 next match (player select), 2 title
 after:
@@ -568,9 +674,13 @@ af_ready:
     nop
     mov.l @A_round,r1
     mov.b @r1,r0
-    mov #3,r3
     cmp/eq #4,r0
-    bt af_msg                   ; that was the final
+    bf af_more
+    bsr reward                  ; that was the final
+    nop
+    bra af_msg
+    mov #3,r3
+af_more:
     mov #1,r3
 af_msg:
     mov.l @A_msg,r1
@@ -588,11 +698,14 @@ af_ret:
     rts
     nop
 af_input:
-    mov.l @A_msg,r1             ; won: message 1 or 3, then the bracket, 5 or 6
+    mov.l @A_msg,r1             ; won: message 1 -> next round (its bracket shows in phase 3); 3 -> champion bracket 6
     mov.b @r1,r0
     mov #5,r2
     cmp/eq #1,r0
-    bt af_bracket
+    bf af_last
+    bra af_done
+    mov.b r2,@r1
+af_last:
     mov #6,r2
     cmp/eq #3,r0
     bf af_done
@@ -624,6 +737,9 @@ af_save:
     dt r3
     bf/s af_save
     add #1,r1
+    mov.l @A_intro,r1           ; phase 3 shows the bracket again
+    mov #0,r0
+    mov.b r0,@r1
     bra af_ret
     mov #1,r0
 af_title:
@@ -687,6 +803,7 @@ A_round:   .long {round}
 A_msg:     .long {msg}
 A_keep:    .long {keep}
 A_regs:    .long {regs}
+A_intro:   .long {intro}
 A_caption: .long caption
 A_queue:   .long 0x0C0336CA
 A_padlist: .long 0x0C23A834
@@ -769,6 +886,29 @@ ca_over:
     mov.l @C_all,r4
 ca_line:
     mov.l @C_200,r5
+    bsr text
+    nop
+    mov r8,r0                   ; champion: the unlock, in the game's own words
+    cmp/eq #3,r0
+    bf ca_a
+    mov.l @C_prize,r1
+    mov.b @r1,r0
+    cmp/eq #-1,r0
+    bt ca_a
+    shll2 r0
+    mov.l @C_unlockmsg,r1
+    mov.l @(r0,r1),r4
+    mov.l r4,@-r15
+    bsr yellow
+    nop
+    mov.l @r15+,r4
+    mov.l @C_240,r5
+    bsr text
+    nop
+    bsr white
+    nop
+    mov.l @C_keep,r4
+    mov.l @C_270,r5
     bsr text
     nop
 ca_a:
@@ -877,6 +1017,11 @@ C_200:    .long 200
 C_230:    .long 230
 C_260:    .long 260
 C_310:    .long 310
+C_240:    .long 240
+C_270:    .long 270
+C_prize:  .long {prize}
+C_unlockmsg: .long 0x0C13FCF8
+C_keep:   .long {s_keep}
 C_418:    .long 418
 C_446:    .long 446
 
@@ -888,14 +1033,27 @@ bracket:
     mov.l r9,@-r15
     mov.l r10,@-r15
     mov.l r11,@-r15
-    mov #0,r4                   ; background
+    mov.l @B_msg,r1             ; background: in phase 3 (msg 4) see-through, over the scrolling logos
+    mov.b @r1,r0
+    mov.l @B_back,r3
+    mov.l @B_poly,r1
+    cmp/eq #4,r0
+    bf br_back
+    mov.l @B_backt,r3
+    mov.l @B_tpoly,r1
+br_back:
+    mov.l @B_rpoly,r0
+    mov.l r1,@r0
+    mov #0,r4
     mov #0,r5
     mov.l @B_640,r6
     mov.l @B_480,r7
-    mov.l @B_back,r3
     mov.l @B_z0,r2
     bsr rect
     nop
+    mov.l @B_poly,r1            ; the rest is opaque
+    mov.l @B_rpoly,r0
+    mov.l r1,@r0
     mov #0,r9                   ; side: 0 left, 8 right
 br_side:
     mov.l @B_lines,r8
@@ -1094,7 +1252,8 @@ rect:                           ; r4 x0, r5 y0, r6 x1, r7 y1, r3 ARGB, r2 depth 
     .word 0xF10A
     add #32,r1
     .word 0xF10A
-    mov.l @B_poly,r0
+    mov.l @B_rpoly,r0
+    mov.l @r0,r0
     mov #4,r4
     mov.l @B_quad,r5
     jmp @r0
@@ -1125,6 +1284,9 @@ B_names:  .long 0x0C145760
 B_msg:    .long {msg}
 B_quad:   .long {quad}
 B_poly:   .long 0x0C0EE2D0
+B_tpoly:  .long 0x0C0EE360      ; same, translucent list
+B_rpoly:  .long {rpoly}
+B_backt:  .long {BACK_T}
 B_you:    .long {s_you}
 B_title:  .long {s_title}
 B_champ:  .long {s_champ}

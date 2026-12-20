@@ -174,11 +174,13 @@
   is reachable now (routes above). Run the spritelog build through it to get the exact sprite rectangles. Menu input
   drops presses: use 60-90-frame waits.
 - Optional graphics: TITLE logo, ねっとdeテニス logo in NETWK_B tex2, the yellow bar behind DRAMATIC BATTLE (NETWK_B tex1, lost when cleared), PLPARAM/PLSEL if any Japanese is left.
-- TOURNAMENT (sixth main-menu entry, 16-player knockout vs CPU): works in the emulator: bracket screen, court
-  select between rounds, CHAMPION / knock-out to the title. Match results were forced by pokes. The other matches are
+- TOURNAMENT (sixth main-menu entry, 16-player knockout vs CPU): works in the emulator: bracket screen, a new
+  court each round, CHAMPION / knock-out to the title. Match results were forced by pokes. The other matches are
   weighted by a duel of the characters' radar stats (checked in-game 2026-12-20, routes work/tour/par.py full r1-r4 lose;
-  run br1 first and copy its state 3 from work/flycast_tour to work/flycast_tour2). Left: real hardware, an original
-  character as the player. Details: docs/re/tournament.md.
+  run br1 first and copy its state 3 from work/flycast_tour to work/flycast_tour2). No court choice: HARD, LAWN, CLAY,
+  CARPET by round, the bracket shows over the select screens' scrolling logos instead. The title gives a random netplay
+  unlock the player lacks (Melody, dog, racket types, hidden colors, balloon faces). Checked in-game (work/tour/mkcourt.py).
+  Left: check SAVE / LOAD keeps the unlock on the VMU, real hardware, an original character as the player. Details: docs/re/tournament.md.
 - tools/emu.py: fixed a stale ack.txt race that made later screenshots of a run late (seen when four ran at once).
 - Text polish: check the ID/handle dialogs listed above with the server running. (The translator UNSURE notes
   were only in agent reports and were not kept. VMU save names: done.) (The '・' in "Yes・ No" is blanked in the font: done.)
