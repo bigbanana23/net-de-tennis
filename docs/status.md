@@ -86,6 +86,13 @@
   to taskkill, can't be stopped) that keeps its sockets. A stuck run holding the game's DNS source port (1841,
   1857 seen) eats the DNS replies of later runs, which then hang on "Dialing...". Reboot to clear them.
 - Offline tournament: tools/asmpatch_tour.py (not written yet); work/flycast_tour, work/tour.
+- VMU save names in English (2026-12-19): the save file header (built at 0x8C01430A) now reads
+  "NetdeTennis Save" (16-byte VMU description, asmpatch "vmu:") / "Net de Tennis Save Data" (M1411), and the NET File
+  "CAP-NET_NET File" / "Capcom Network File" (M1412). All space-padded: the game copies a fixed 16/32 bytes. Only the
+  header builder reads these strings (no compare on load). Checked in-game: saved to A1, tools/vmu.py shows the header.
+  The NET File header is not checked yet (needs a new registration).
+- Netplay tests blocked this session: the stuck Flycasts still hold UDP 1841/1857, and the IP-literal disc
+  (work/net/ipgdi.py) also hangs at "Dialing...". Offline runs also leave a stuck process now. Reboot first.
 
 ## Next
 - Netplay: AUTO MATCH, challenges and chat; the mode-13 register-opponent prompt (string M0070 "さん" is the
@@ -96,5 +103,6 @@
   drops presses: use 60-90-frame waits.
 - Optional graphics: TITLE logo, ねっとdeテニス logo in NETWK_B tex2, the yellow bar behind DRAMATIC BATTLE (NETWK_B tex1, lost when cleared), PLPARAM/PLSEL if any Japanese is left.
 - Offline single-player tournament (asm patch).
-- Text polish: check the ID/handle dialogs listed above with the server running, translator UNSURE list, VMU save names. (The '・' in "Yes・ No" is blanked in the font: done.)
+- Text polish: check the ID/handle dialogs listed above with the server running. (The translator UNSURE notes
+  were only in agent reports and were not kept. VMU save names: done.) (The '・' in "Yes・ No" is blanked in the font: done.)
 - SLW compressor is about 5% larger than the original. That is fine (files grow on disc), but optimal parsing would shrink them.

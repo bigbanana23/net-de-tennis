@@ -148,6 +148,17 @@ _lit(0x8C03DED8, 0x0C0EB420, TITLE_ORG - 0x80000000, 'ui: title draw -> centring
 # between the selection arrows. One float, shared by the Sets and Games loops (8C03DECC).
 _lit(0x8C03E3B8, 0x43C00000, 0x43D10000, 'ui: centre Sets/Games value (384 -> 418)')
 
+# VMU file headers (built at 0x8C01430A): the 16-byte VMU description (half-width kana) is copied
+# verbatim, so the English is space-padded to exactly 16 bytes. The 32-byte file-manager
+# descriptions are text/main.json M1411/M1412.
+def _vmudesc(addr, old, new):
+    assert len(old) == len(new) == 16
+    PATCHES.append((addr, old.hex(), new.hex(), 'vmu: description'))
+
+
+_vmudesc(0x8C13FC20, 'ﾈｯﾄ de ﾃﾆｽ ｾｰﾌﾞ '.encode('cp932'), b'NetdeTennis Save')    # save data
+_vmudesc(0x8C13FC63, 'CAP-NET_NETﾌｧｲﾙ '.encode('cp932'), b'CAP-NET_NET File')    # NET File
+
 
 # Debug probe (only with env NDT_NETDEBUG=1): wraps one call so its arguments and result can be
 # read from RAM at 0x8C01A900.. (dead code area) with a Lua dump.
