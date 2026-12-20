@@ -1,7 +1,7 @@
 """capcomd - replacement for Capcom's Net de Tennis lobby server (TCP 8888).
 
   python server/capcomd.py [--listen 0.0.0.0] [--port 8888] [--log work/capcomd.log]
-                           [--data server/data/users.json]
+                           [--db server/data/capcom.db]
 
 Implements the protocol in docs/re/protocol.md: login / registration (issues Capcom IDs), keepalive,
 plazas / rooms / chat, search and challenge matchmaking, match setup (6601-6604, 6701, 6702, 6606,
@@ -9,9 +9,13 @@ plazas / rooms / chat, search and challenge matchmaking, match setup (6601-6604,
 (the patched client carries its battle link over the lobby TCP socket, see protocol.md section 5).
 After the battle the clients reconnect and report the result (6103/7103, 610A/710A).
 
-Python 3 stdlib only.
+Users and match results live in an SQLite database (server/userdb.py; the first run imports the old
+server/data/users.json once). Python 3 stdlib only.
 """
 import argparse, asyncio, json, os, random, struct, sys, time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from userdb import Users, DEFAULT_DB
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -135,39 +139,6 @@ def decode(cmd, p):
     except Exception:
         pass
     return ''
-
-
-# ----------------------------------------------------------------------------- users
-
-class Users:
-    def __init__(self, path):
-        self.path = path
-        self.db = {}
-        if os.path.exists(path):
-            try:
-                self.db = json.load(open(path, encoding='utf-8'))
-            except Exception as e:
-                log('users.json unreadable (%s), starting empty' % e)
-
-    def save(self):
-        os.makedirs(os.path.dirname(self.path), exist_ok=True)
-        tmp = self.path + '.tmp'
-        with open(tmp, 'w', encoding='utf-8') as f:
-            json.dump(self.db, f, ensure_ascii=False, indent=1)
-        os.replace(tmp, self.path)
-
-    def new_uid(self):
-        while True:
-            uid = '%06d' % random.randint(100000, 999999)
-            if uid not in self.db:
-                return uid
-
-    def get(self, uid):
-        u = self.db.get(uid)
-        if u is None:
-            u = self.db[uid] = {'handle': '', 'wins': 0, 'losses': 0, 'draws': 0, 'money': 0,
-                                'points': 0, 'playtime': 0, 'created': time.strftime('%Y-%m-%d %H:%M:%S')}
-        return u
 
 
 # ----------------------------------------------------------------------------- server state
@@ -397,9 +368,7 @@ class Client:
             if raw.startswith(b'*******'):
                 self.uid = U.new_uid()
                 self.mode_char = '*'
-                u = U.get(self.uid)
-                u['console'] = self.console.hex()
-                U.save()
+                U.update(self.uid, console=self.console.hex())
                 log('%s new registration -> Capcom ID %s' % (self.tag(), self.uid))
                 S(0x6107)
             else:
@@ -407,7 +376,7 @@ class Client:
                 self.mode_char = chr(p[6]) if len(p) > 6 else '?'
                 u = U.get(self.uid)
                 # the after-battle path (6103) never asks for the handle (6107)
-                self.handle = u.get('handle', '').encode('cp932', 'replace')
+                self.handle = (u['handle'] or '').encode('cp932', 'replace')
                 if self.uid in srv.pending_battles:
                     self.after_battle = True
                     S(0x6103)
@@ -415,19 +384,15 @@ class Client:
                     S(0x6107)
         elif cmd == 0x7107:
             self.handle = pstr(p, 0)[0]
-            u = U.get(self.uid)
-            u['handle'] = sj(self.handle)
-            U.save()
+            U.update(self.uid, handle=sj(self.handle))
             self.login_ok()
         elif cmd in (0x7108, 0x7109, 0x710C):
-            u = U.get(self.uid)
             if cmd == 0x7108:
-                u['mail'] = sj(pstr(p, 0)[0])
+                U.update(self.uid, mail=sj(pstr(p, 0)[0]))
             elif cmd == 0x7109:
-                u['phone'] = sj(unplus53(pstr(p, 0)[0]))
+                U.update(self.uid, phone=sj(unplus53(pstr(p, 0)[0])))
             else:
-                u['profile'] = p.hex()
-            U.save()
+                U.update(self.uid, profile=p.hex())
         elif cmd == 0x7103:
             S(0x610A)
         elif cmd == 0x710A:
@@ -448,7 +413,7 @@ class Client:
             S(0x6202, bytes([min(19, U.get(self.uid).get('wins', 0) // 5)]))
         elif cmd == 0x7204:
             # obj+0x3B44: low u16 = this player's place, high u16 = number of players ("15 of 16")
-            S(0x6204, struct.pack('<HH', self.ranking(), len(self.srv.users.db)))
+            S(0x6204, struct.pack('<HH', U.rank(self.uid), U.count()))
         elif cmd == 0x7203:
             u = U.get(self.uid)
             S(0x6203, struct.pack('<HHH', u['wins'], u['losses'], u['draws']))
@@ -644,31 +609,15 @@ class Client:
         if self.after_battle:
             self.srv.pending_battles.pop(self.uid, None)
 
-    def ranking(self):
-        allu = sorted(self.srv.users.db.items(), key=lambda kv: -kv[1].get('wins', 0))
-        for i, (k, v) in enumerate(allu):
-            if k == self.uid:
-                return i + 1
-        return len(allu)
-
     def record_result(self, p):
+        # 710A p0: 0 = match finished, 3 = aborted (stats zeroed). p1 = games played, p2/p3/p4 = this
+        # player's losses/wins/draws in the match (seen: winner 00 01 00 01 00, loser 00 01 01 00 00).
+        # Every result is stored (aborted ones too, outcome NULL); userdb counts the W/L/D.
         if len(p) < 1:
             return
-        u = self.srv.users.get(self.uid)
-        # p0: 0 = match finished, 3 = aborted (stats zeroed). p1 = games played, p2/p3/p4 = this
-        # player's losses/wins/draws in the match (seen: winner 00 01 00 01 00, loser 00 01 01 00 00).
-        if p[0] == 3 or len(p) < 5:
-            return
-        if p[3]:
-            u['wins'] += 1
-        elif p[2]:
-            u['losses'] += 1
-        elif p[4]:
-            u['draws'] += 1
-        u.setdefault('results', []).append({'t': time.strftime('%Y-%m-%d %H:%M:%S'), 'raw': p.hex(),
-                                            'opp': self.srv.pending_battles.get(self.uid, {}).get('opp')})
-        u['results'] = u['results'][-50:]
-        self.srv.users.save()
+        opp = self.srv.pending_battles.get(self.uid, {}).get('opp')
+        oc = self.srv.users.add_result(self.uid, p, opp)
+        log('%s result %s vs %s (%s)' % (self.tag(), oc or 'not counted', opp, p.hex()))
 
     def leave_room(self):
         if self.room is not None:
@@ -679,8 +628,10 @@ class Client:
 
     def room_update(self, no):
         occ = len(self.srv.rooms.get(no, ()))
+        # the room list (state 11) and the players inside the room (state 13, header "nP", which
+        # otherwise keeps the count from the list) both take 6403; the one who joined included
         for c in self.srv.clients:
-            if c.logged_in and c.plaza and c is not self and c.room is None and c.match is None and \
+            if c.logged_in and c.plaza and c.match is None and (c.room is None or c.room == no) and \
                     no // 10 == c.plaza - 1:
                 c.send(0x6403, struct.pack('<HBH', no, 1, occ))
 
@@ -691,13 +642,14 @@ async def main():
     ap.add_argument('--listen', default='0.0.0.0')
     ap.add_argument('--port', type=int, default=8888)
     ap.add_argument('--log', default=os.path.join(ROOT, 'work', 'capcomd.log'))
-    ap.add_argument('--data', default=os.path.join(ROOT, 'server', 'data', 'users.json'))
+    ap.add_argument('--db', default=DEFAULT_DB, help='SQLite user database (created on first run; '
+                    'imports server/data/users.json if that exists)')
     ap.add_argument('--relay-dump', help='directory for raw battle relay streams (one file per side)')
     ap.add_argument('--rules', help='send 6406 with match rule bytes "B128,B130" (game settings +128/+130)')
     a = ap.parse_args()
     os.makedirs(os.path.dirname(a.log), exist_ok=True)
     LOG = open(a.log, 'a', encoding='utf-8')
-    srv = Server(Users(a.data))
+    srv = Server(Users(a.db))
     RELAY_DUMP = a.relay_dump
     if a.rules:
         srv.rules = tuple(int(x, 0) for x in a.rules.split(','))
@@ -712,7 +664,7 @@ async def main():
         await Client(srv, r, w).run()
 
     s = await asyncio.start_server(on_conn, a.listen, a.port)
-    log('capcomd listening on %s:%d (users: %s)' % (a.listen, a.port, a.data))
+    log('capcomd listening on %s:%d (users: %s, %d registered)' % (a.listen, a.port, a.db, srv.users.count()))
     async with s:
         await s.serve_forever()
 
