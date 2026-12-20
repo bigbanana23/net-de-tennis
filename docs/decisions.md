@@ -12,6 +12,9 @@ The user pre-approved all work ("full approval to do everything you can"). Where
     Tahoma Bold 11 drawn as the font's own hinted 1-bit glyphs at 1:1 (gfx.py "pixel": true), white (labels
     gold) with a 1-px black drop shadow and no outline. Smoothed text cut to 1-bit alpha came out thin and
     uneven (user: hard to read); a full outline at this size fused neighbouring letters into dark smears.
+    Registration/profile form labels use the same glyphs: NETWK_A tex2 Tahoma Bold 11 with a dark red
+    (#830000) shadow like the original, tex3 Tahoma Bold 13 with a black shadow; "1 Mo." plain dark red.
+    "yrs"/"ZIP" (11-13 px boxes) stay smoothed Arial Narrow: no bold pixel font fits.
 - **Soft keyboard mode keys**: the FIND A PLAYER keyboard's one-cell 全/半 keys are labelled "F"/"H" (initials of the
   registration keyboard's Full/Half), since no word fits 13 px at the keyboard's font size.
 - **Label alignment**: labels the game anchors at one edge are aligned to that edge: option rows left, Original Character rows right (against the colon). Everything else is centred.

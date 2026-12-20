@@ -97,13 +97,14 @@
   (work/net/ipgdi.py) also hangs at "Dialing...". Offline runs also leave a stuck process now. Reboot first.
 
 ## Next
-- **Netplay text readability (user request), partly done 2026-12-19**: all network body text (NETWK_B
-  tex1/tex4 descriptions, HANDLE / NATIONAL RANK, NETWK_A Terms) is now Tahoma Bold 11 in hinted 1-bit glyphs
-  (gfx.py "pixel": true, decisions.md). Checked in-game: Terms (tools/routes/terms.txt). Still to check in-game:
-  the plaza menu (route work/net/login1.txt, shots c4/c5; needs a reboot to clear the stuck Flycasts first).
-  "In the same Battle Room," became "In your Battle Room," to fit its 140-px box. Candidates if the user wants
-  more: the registration form labels (NETWK_A tex2, Arial Narrow outlined in dark red) and the Handle / Capcom ID
-  / Estimated Charges captions (Arial Bold 12 outlined).
+- **Netplay text readability (user request), done 2026-12-19**: all network body text (NETWK_B
+  tex1/tex4 descriptions, HANDLE / NATIONAL RANK, NETWK_A Terms, registration form labels NETWK_A tex2/tex3)
+  is now Tahoma Bold in hinted 1-bit glyphs (gfx.py "pixel": true, decisions.md). Checked in-game: Terms
+  (tools/routes/terms.txt), plaza menu (work/net/login1.txt, c4), registration form page 1
+  (tools/routes/netgfx.txt with the default Flycast; blank card). Form page 2 (Name/Age/Address/Job, direct
+  mail) and the billing screens use the same labels but were only previewed. "In the same Battle Room," became
+  "In your Battle Room," to fit its 140-px box. Estimated Charges (Arial Bold 12 outlined) reads fine in-game;
+  it now shows "0 yen/ 2,000 yen" (M0117 was "Y").
 - Netplay: AUTO MATCH, challenges and chat; the mode-13 register-opponent prompt (string M0070 "さん" is the
   honorific after a name, blank in English on purpose).
 - Check the lobby graphics in-game (NETWK_B buttons, status, genre, CAPCOM INFO header): the lobby
