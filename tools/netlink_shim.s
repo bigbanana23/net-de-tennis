@@ -286,4 +286,32 @@ K69C:    .word 0x069C
 K6A0:    .word 0x06A0
 K100:    .word 0x0100
 K4000:   .word 0x4000
+
+; Data for the server-address shim (tools/server_addr.s): a fake hostent for a dotted IP and the
+; host name copied out of the registration form.
+    .align 4
+rs_hostent: .long 0         ; h_name
+    .long 0                 ; h_aliases
+    .long 2                 ; h_addrtype AF_INET
+    .long 4                 ; h_length
+    .long rs_list           ; h_addr_list (+16, the only field connect reads)
+rs_list: .long rs_addr
+    .long 0
+rs_addr: .long 0
+rs_host: .long 0            ; 64 bytes
+    .long 0
+    .long 0
+    .long 0
+    .long 0
+    .long 0
+    .long 0
+    .long 0
+    .long 0
+    .long 0
+    .long 0
+    .long 0
+    .long 0
+    .long 0
+    .long 0
+    .long 0
 shim_end:

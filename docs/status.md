@@ -132,14 +132,21 @@
   add new files to existing directories (sorted records; fails if a directory sector would overflow).
   The tennis-ball save icon (tools/dpicon.py) is not checked in-game yet: the browser has not saved a
   DREAMKEY file in a test run.
-- **Screen headers 5 px higher** (gfx "dy": -5, decisions.md): GAME OPTIONS checked in-game (route
+- **Screen headers 3 px higher** (gfx "dy": -3, decisions.md; -5 sat at the top of the circles, not yet re-checked in-game): GAME OPTIONS checked in-game at -5 (route
   tools/routes/optsel.txt); the others previewed with `gfx.py preview`. gfx.py "dy" now moves the whole drawing
   box (before, a negative dy was clamped to 0 when the text filled its box, so it did nothing).
-- Server address entry (user request): tcp_connect 0x8C01A13E passes the fixed host 0x0C10C220
-  (direct7.capcom.co.jp) to gethostbyname (call at 0x8C01A1CC) and htons(8888) at 0x8C01A170: a shim there
-  can use a player-entered address. The registration form's phone field (save+0, only sent to the server as
-  7109) takes letters, digits, '.', ':' and '@' on its keyboard, so it can hold "host:port". The CAPCOM menu
-  OPTION screen is the other candidate (not reached yet: route work/net/netopt.txt landed on EXIT).
+- **Server address from the registration form (2026-12-20, built, not yet run in Flycast)**: asmpatch
+  "server address" + tools/server_addr.s replace the gethostbyname call in tcp_connect (0x8C01A1CC, host
+  direct7.capcom.co.jp). Enter "host" or "host:port" (IP or name, needs a dot; port default 8888) in the
+  phone field (save+0, max 62 chars on the form) or the e-mail field (save+0x80, max 126). A phone
+  number or e-mail address doesn't match, so the default host is used as before. A dotted IP skips
+  DNS (fake hostent), so players need no DNS redirect (dnsd.py). Checked with an SH-4 mini-interpreter
+  on the patched bytes (13 cases: IP, IP:port, names, fallback to the e-mail field, too long, bad port).
+  To check in Flycast: register with phone "172.29.208.1:8888" and no dnsd running; also check that the
+  form's "Invalid phone number" check (M0638) accepts dots and letters. Form field lengths: kbd_open
+  0x8C02B0DC(x, y, text, max_len, type); the registration rows are at 0x8C016FF6.
+  The debug probe (NDT_NETDEBUG) moved to the dead raw-modem open 0x8C01A390. Its buffer is now
+  0x8C01A860 (was 0x8C01A900).
 - Emulator: browser runs and timed-out runs leave stuck Flycasts too (this session: 15016 net1, 7508
   tools/flycast, 4180 net2, 28772 flycast_tour). A new run in a Flycast folder that has a stuck instance hangs
   without a single shot. Every copy has one now: reboot before the next emulator test.

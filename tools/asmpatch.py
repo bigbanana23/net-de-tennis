@@ -106,6 +106,19 @@ _lit(0x8C015C58, 0x0C018EC8, _c('mode11'), 'net: teardown before post-battle red
 #    error 0 and ends in "Could not connect". Treat "PPP up" as that success: mov.w @(2,r2),r0 -> mov #6,r0.
 PATCHES.append((0x8C017C52, '2185', '06e0', 'net: registration call counts as done'))
 
+# 7. Server address from the registration form (tools/server_addr.s): the phone field (or else the
+#    e-mail field) may hold "host" or "host:port"; tcp_connect then resolves that instead of
+#    direct7.capcom.co.jp (and uses the port instead of 8888). Data lives at the end of the
+#    battle-link shim; the code fills the rest of the dead modem-state code after the title shim.
+RESOLVE_ORG = 0x8C01A8C0
+assert SHIM['rs_hostent'] == SHIM['rs_host'] - 32 and SHIM['rs_addr'] == SHIM['rs_host'] - 4
+_rsrc = open(os.path.join(HERE, 'server_addr.s')).read().replace('{rs_host}', '0x%08X' % SHIM['rs_host'])
+_resolve, _ = sh4asm.asm(_rsrc, RESOLVE_ORG)
+assert RESOLVE_ORG + len(_resolve) <= SHIM_END, 'server-address shim too long (%d bytes)' % len(_resolve)
+PATCHES.append((RESOLVE_ORG, CAVE_ORIG[(RESOLVE_ORG - SHIM_ORG) * 2:(RESOLVE_ORG - SHIM_ORG + len(_resolve)) * 2],
+                _resolve.hex(), 'net: server address from the registration form'))
+_lit(0x8C01A2C4, 0x0C0F0920, RESOLVE_ORG - 0x80000000, 'net: lobby gethostbyname -> server-address shim')
+
 
 # ---------------------------------------------------------------------------------------------
 # Menu titles centred on their own width. The title routine 0x8C03DDEC draws a dotted bubble and
@@ -169,8 +182,16 @@ _vmudesc(0x8C13FC63, 'CAP-NET_NETﾌｧｲﾙ '.encode('cp932'), b'CAP-NET_NET F
 
 
 # Debug probe (only with env NDT_NETDEBUG=1): wraps one call so its arguments and result can be
-# read from RAM at 0x8C01A900.. (dead code area) with a Lua dump.
+# read from RAM at PROBE_BUF (32 bytes after the battle-link shim data) with a Lua dump. The probe
+# code sits in the raw-modem open routine 0x8C01A390, dead since patch 2 (its literal pool at
+# 0x8C01A400 is shared with the next routine and stays).
+PROBE_ORG = 0x8C01A390
+PROBE_BUF = SHIM['shim_end']
+_RAWOPEN = ('2FE6 6E43 9736 9536 4F22 9435 6673 D323 35EC 430B 34EC D222 420B E401 912D 31EC 2102 902A '
+            '00EE 88FF 8B06 9027 E200 0E26 E001 4F26 000B 6EF6 9020 E301 0E36 E000 4F26 000B 6EF6')
+_RAWOPEN = b''.join(struct.pack('<H', int(w, 16)) for w in _RAWOPEN.split()).hex()   # 70 bytes
 if os.environ.get('NDT_NETDEBUG'):
+    assert PROBE_BUF % 4 == 0 and PROBE_BUF + 32 <= TITLE_ORG
     _lit_addr, _real = int(os.environ.get('NDT_PROBE_LIT', '8C0F049C'), 16), int(os.environ.get('NDT_PROBE_FN', '0C16CA64'), 16)
     _probe, _ = sh4asm.asm(('''
         sts.l pr,@-r15
@@ -192,7 +213,7 @@ if os.environ.get('NDT_NETDEBUG'):
         rts
         nop
         .align 4
-    BUF:  .long 0x8C01A900
+    BUF:  .long %d
     REAL: .long %d
     ''' if os.environ.get('NDT_PROBE_STRUCT') else '''
         sts.l pr,@-r15
@@ -213,13 +234,13 @@ if os.environ.get('NDT_NETDEBUG'):
         rts
         nop
         .align 4
-    BUF:  .long 0x8C01A900
+    BUF:  .long %d
     REAL: .long %d
-    ''') % _real, 0x8C01A8C0)
-    PATCHES.append((0x8C01A8C0, CAVE_ORIG[(0x8C01A8C0 - SHIM_ORG) * 2:(0x8C01A8C0 - SHIM_ORG) * 2 + len(_probe) * 2],
-                    _probe.hex(), 'debug probe'))
-    PATCHES.append((0x8C01A900, CAVE_ORIG[(0x8C01A900 - SHIM_ORG) * 2:(0x8C01A920 - SHIM_ORG) * 2], '00' * 32, 'debug buf'))
-    _lit(_lit_addr, _real, 0x0C01A8C0, 'debug probe hook')
+    ''') % (PROBE_BUF, _real), PROBE_ORG)
+    assert len(_probe) <= len(_RAWOPEN) // 2
+    PATCHES.append((PROBE_ORG, _RAWOPEN[:len(_probe) * 2], _probe.hex(), 'debug probe'))
+    PATCHES.append((PROBE_BUF, CAVE_ORIG[(PROBE_BUF - SHIM_ORG) * 2:(PROBE_BUF + 32 - SHIM_ORG) * 2], '00' * 32, 'debug buf'))
+    _lit(_lit_addr, _real, PROBE_ORG - 0x80000000, 'debug probe hook')
 
 
 def apply(exe):
