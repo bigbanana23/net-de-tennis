@@ -159,8 +159,11 @@
 - **Chat and challenges work (2026-12-20)**, checked with two consoles in Room 1-1: chat both ways; chat log with L; FIND A
   PLAYER -> HERE COMES A NEW CHALLENGER -> ACCEPT -> synchronized match; DECLINE -> "Match was declined.";
   challenged player drops out with the popup open -> "193994 is busy. Please try again later." (capcomd
-  now answers 6505 = 2; before, the challenger waited forever). Not run: the challenger leaving before the
-  other accepts (capcomd sends 6704), and a challenge from the plaza menu.
+  now answers 6505 = 2; before, the challenger waited forever). Challenger gone before the other accepts ->
+  6704 -> "Opponent disconnected." -> plaza menu (chgone). Challenge from the plaza menu (SELECT A GENRE screen first)
+  (chplz): accepted in the room list -> on court; accepted on the plaza menu -> court select, where the test ended.
+  Open: when the opponent's link drops at the court select, the other console showed no message for the
+  6 s that were watched. Check whether it times out.
 - **Half-width text everywhere (2026-12-20, decisions.md)**: checked in-game: FIND A PLAYER, PLAYER STATUS,
   popup and side-select timers, player-select "Left 18.41 sec", "... is busy." dialog, keyboard after a kana
   excursion, CAPCOM INFO lines. Not seen in-game: the timer at 0x8C028FF8 and the dialogs with "Capcom ID:" + ID
@@ -171,7 +174,8 @@
   is reachable now (routes above). Run the spritelog build through it to get the exact sprite rectangles. Menu input
   drops presses: use 60-90-frame waits.
 - Optional graphics: TITLE logo, ねっとdeテニス logo in NETWK_B tex2, the yellow bar behind DRAMATIC BATTLE (NETWK_B tex1, lost when cleared), PLPARAM/PLSEL if any Japanese is left.
-- Offline single-player tournament (asm patch).
+- Offline single-player tournament (asm patch): not started; game-flow notes, the likely hook and the open
+  questions are in docs/re/tournament.md.
 - Text polish: check the ID/handle dialogs listed above with the server running. (The translator UNSURE notes
   were only in agent reports and were not kept. VMU save names: done.) (The '・' in "Yes・ No" is blanked in the font: done.)
 - SLW compressor is about 5% larger than the original. That is fine (files grow on disc), but optimal parsing would shrink them.
