@@ -4,7 +4,7 @@
 - Toolchain: GD-ROM rebuild, SLW codec, PVR textures, SH-4 disasm/xref, Flycast Lua harness (FLYCAST_DIR env selects a Flycast copy).
 - Executable text: ~830 strings translated (text/main.json); network dialogs checked in the emulator.
 - Graphics pipeline: gfx/layout.json (real texture offsets/sizes/formats; tools/texmatch.py matches Flycast dumps from rend.DumpTextures=yes; tools/texlayout.py guesses the rest), tools/gfx.py per-texture editor, tools/gfxboxes.py lists glyph boxes. build.py updates the file-table check word (entry+8 = first u32 of the SLW).
-- English graphics checked in-game: SELECT, OPTION1/OPTION2 (Game Options, Balloon Settings, Button Config), ORG_CHAR (main, Appearance, Abilities), PERI (Save/Load), GAME (pause menu), WARN_MSG (health warning), and the offline network screens (CAPCOM menu, registration form, soft keyboard, NET File; route tools/routes/netgfx.txt).
+- English graphics checked in-game: SELECT, OPTION1/OPTION2 (Game Options, Balloon Settings, Button Config), ORG_CHAR (main, Appearance, Abilities), PERI (Save/Load), GAME (pause menu), WARN_MSG (health warning, text block centred vertically: 56/57 px margins), and the offline network screens (CAPCOM menu, registration form, soft keyboard, NET File; route tools/routes/netgfx.txt).
 - Uniform fonts per screen (docs/decisions.md "One font per screen"): `gfx.py build` reports no squeezed labels except DRAMATIC BATTLE and one lobby description line (0.99), plus the tiny form units "yrs"/"ZIP" (NETWK_A tex2, 0.98/0.90).
 - Sprite tools:
   - tools/spritelog.py: debug build `build.py --spritelog` logs every sprite draw. `spritelog.py DUMPDIR PREFIX` lists texture id, UV rectangle, screen position and caller. Routes dump the log with `dump` lines; see tools/routes/log_*.txt.
@@ -63,7 +63,13 @@
   -> rematch.txt / rematchb.txt. `capcomd.py --relay-dump DIR` saves each side's battle stream;
   work/net/relayparse.py lists seq breaks and button changes; work/net/rmrings.py shows the link counters and rings.
 - Not yet tested: AUTO MATCH, FIND A PLAYER challenges (7505/6506), chat, the register-opponent prompt (mode 13;
-  skipped here?), "Rematch was declined." (one side picks END BATTLE).
+  skipped here?), the "Rematch was declined." dialog (M0678).
+- **Rematch declined works (2026-12-19)**: P2 picks END BATTLE while P1 waits on REMATCH. P1's buttons switch to
+  END BATTLE by themselves, then both tear down, redial and reach the plaza menu, and 710A records the win/loss.
+  M0678 did not appear on this path (shots every 20 frames). Test: `python work/net/mkmatch2.py 75 3 --idle2
+  --rematch=58 --decline=65 --poke=36:0x8C1B4245=5,0x8C1B424A=5,0x8C1B448E=5` -> decline.txt / declineb.txt.
+- Emulator pitfall: when the display sleeps, Flycast shots come out black and runs desync or hang. Wake the
+  display before a test.
 - Fixed: side select showed "NDOM" on the HERE COMES A NEW CHALLENGER screen. The RANDOM sprite covers only
   NETWK_B tex1 x 176-256 (where ランダム was); the label now draws in [176,115,80,28], level with 1P/2P SIDE.
   Checked in-game (routes work/net/side1*.txt = match4 + side-select shots; sideq*.txt stop right after them).
@@ -72,7 +78,7 @@
 - Offline tournament: tools/asmpatch_tour.py (not written yet); work/flycast_tour, work/tour.
 
 ## Next
-- Netplay: AUTO MATCH, challenges and chat, rematch declined; the mode-13 register-opponent prompt (string M0070 "さん" is the
+- Netplay: AUTO MATCH, challenges and chat; the mode-13 register-opponent prompt (string M0070 "さん" is the
   honorific after a name, blank in English on purpose).
 - FIND A PLAYER soft keyboard mode keys (see above): decide whether to translate them or leave them.
 - Check the lobby graphics in-game (NETWK_B buttons, status, genre, CAPCOM INFO header): the lobby
