@@ -106,8 +106,8 @@ _lit(0x8C015C58, 0x0C018EC8, _c('mode11'), 'net: teardown before post-battle red
 #    error 0 and ends in "Could not connect". Treat "PPP up" as that success: mov.w @(2,r2),r0 -> mov #6,r0.
 PATCHES.append((0x8C017C52, '2185', '06e0', 'net: registration call counts as done'))
 
-# 7. Server address from the registration form (tools/server_addr.s): the phone field (or else the
-#    e-mail field) may hold "host" or "host:port"; tcp_connect then resolves that instead of
+# 7. Server address from the registration form (tools/server_addr.s): the phone field may hold
+#    "host" or "host:port"; tcp_connect then resolves that instead of
 #    direct7.capcom.co.jp (and uses the port instead of 8888). Data lives at the end of the
 #    battle-link shim; the code fills the rest of the dead modem-state code after the title shim.
 RESOLVE_ORG = 0x8C01A8C0

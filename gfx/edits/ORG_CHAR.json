@@ -1,5 +1,5 @@
 {"edits": [
- {"tex": 0, "find": [0, 56, 336, 40], "text": "ORIGINAL CHARACTER", "style": "shadow", "font": "ariblk", "size": 17, "dy": -3, "fill": "#f8f080", "fill2": "#f070a8", "grad": "h", "shadow": "#202898", "shadow_off": [2, 2]},
+ {"tex": 0, "find": [0, 56, 336, 40], "text": "ORIGINAL CHARACTER", "style": "shadow", "font": "ariblk", "size": 17, "dy": -1, "fill": "#f8f080", "fill2": "#f070a8", "grad": "h", "shadow": "#202898", "shadow_off": [2, 2]},
  {"tex": 0, "find": [336, 0, 168, 28], "text": "Appearance", "style": "plain", "font": "segoeb", "size": 15, "fill": "#ffbbcc",
   "sprite": {"recs": ["8C1464B7+xy"]}},
  {"tex": 0, "find": [336, 28, 168, 28], "text": "Abilities", "style": "plain", "font": "segoeb", "size": 15, "fill": "#bbffbb",

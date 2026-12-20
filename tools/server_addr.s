@@ -4,10 +4,10 @@
 ; tools/netlink_shim.s, preceded by the 4-byte address (host-4) and a fake hostent (host-32).
 ;
 ; The registration form's phone field (save+0, up to 62 chars) is used if it holds "host" or
-; "host:port": letters, digits, '.', '-', at least one dot, at most 60 chars. Otherwise the e-mail
-; field (save+0x80) is tried the same way. A phone number (no dot) or an e-mail address ('@')
-; never matches, so the game then connects to direct7.capcom.co.jp as before. A dotted IPv4 is
+; "host:port": letters, digits, '.', '-', at least one dot, at most 60 chars. A phone number (no
+; dot) never matches, so the game then connects to direct7.capcom.co.jp as before. A dotted IPv4 is
 ; returned through the fake hostent without a DNS query; any other name goes to gethostbyname.
+; (The e-mail field can't be used for this: the form rejects an entry without '@'.)
 ; The port (8888, already in the caller's sockaddr) is replaced when ":port" is given.
 
 resolve:                    ; r4 = default host -> hostent* (0 = not found), like gethostbyname
@@ -18,14 +18,8 @@ resolve:                    ; r4 = default host -> hostent* (0 = not found), lik
     bsr parse
     nop
     tst r0,r0
-    bf found
-    mov.l @SAVE,r5
-    mov.w @K80,r1
-    bsr parse
-    add r1,r5
-    tst r0,r0
     bt dflt
-found:                      ; r0 = host, r3 = port (0: keep), r6 = dots, r7 = has letters
+                            ; r0 = host, r3 = port (0: keep), r6 = dots, r7 = has letters
     mov r0,r4
     tst r3,r3
     bt noport
@@ -147,4 +141,3 @@ pok:
 SAVE:    .long 0x0C2372DC
 GHBN:    .long 0x0C0F0920
 HOST:    .long {rs_host}
-K80:     .word 0x0080

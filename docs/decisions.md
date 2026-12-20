@@ -25,12 +25,13 @@ The user pre-approved all work ("full approval to do everything you can"). Where
 - **Soft keyboard start page**: text fields (handle, chat, comments) open on half-width ABC instead of
   full-width Hiragana (asmpatch "soft keyboard starts on ABC"); players can still switch to kana.
 - **Screen headers on the blue circle rows** (NETWORK, GAME OPTIONS, BUTTON CONFIG, BALLOON SETTINGS,
-  ORIGINAL CHARACTER, SAVE / LOAD, COURT/MODE/PLAYER/SPEED SELECT) are drawn 3 px higher (gfx "dy": -3):
-  centred, they sat low in the circles; at -5 they sat at the top (user).
+  ORIGINAL CHARACTER, SAVE / LOAD, COURT/MODE/PLAYER/SPEED SELECT) are centred in the large circles
+  (user): letters at screen y 51-66, circles at 44-75, so letters + 2 px shadow are exactly centred. The
+  gfx "dy" differs per header (0, -1; NETWORK -6) because the textures place the text differently.
 - **Lobby server address** (user): players put the server's IP or name, optionally ":port", in the
-  registration form's phone field or e-mail field. Either field works; both are long enough for
-  "host:port", so the IP and port are not split across them. Anything without a dot, or with an '@',
-  keeps the original host direct7.capcom.co.jp (for a DNS redirect).
+  registration form's phone field. It holds 62 characters, so IP and port need not be split over two
+  fields. The e-mail field is not used: the form rejects an entry without '@'. A phone entry without a
+  dot keeps the original host direct7.capcom.co.jp (for a DNS redirect).
 - **Home page browser**: the Japanese Dream Passport 3 is replaced by the English Dream Passport 2 from
   Sonic Adventure 2 (dreamcast-talk.com thread t=14611; SG_DPLDR.BIN is identical in both). Sega's files
   are not in git: put the archive's 2_DP.BIN, DPETC, DPFONT and DPTEX in assets/dp_en/ (git-ignored).
