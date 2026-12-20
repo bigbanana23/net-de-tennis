@@ -1,4 +1,4 @@
-# Status (2026-12-19)
+# Status (2026-12-20)
 
 ## Done
 - Toolchain: GD-ROM rebuild, SLW codec, PVR textures, SH-4 disasm/xref, Flycast Lua harness (FLYCAST_DIR env selects a Flycast copy).
@@ -111,6 +111,38 @@
   sends 6406 with the genre defaults (protocol.md 6406). Before, player select showed no 2P and its timer
   ran below zero. Routes: `python work/net/mkauto.py 30` -> auto1.txt / auto1b.txt. work/net/ramdiff4.py
   diffs RAM between two runs of two consoles each (keeps only consistent differences).
+- **Server user store is SQLite (2026-12-20)**: server/userdb.py (tables users, results; every 710A
+  result kept, aborted ones with outcome NULL). capcomd `--db server/data/capcom.db`; the first run imported
+  server/data/users.json (16 users, results, W/L/D intact). CLI: `python server/userdb.py list | show UID |
+  recount` (replaces work/net/fixusers.py). Rank = 1 + users with more wins. Live: login, room list, rooms OK
+  (capcomd12.log, server started 2026-12-20 08:53). A full match could not run (stuck Flycasts, reboot
+  needed), so results were tested with a scripted client against a scratch server
+  (register -> login -> 6204 rank -> 710A win counted, 710A aborted stored but not counted).
+- **Room header "nP"** (checked in-game): it kept the count from the room list; room_update() now also
+  sends 6403 to the players inside the room. Two consoles in Room 1-1 both show "2P".
+- **Soft keyboard** (checked in-game on the registration form): opens on half-width ABC (asmpatch, see
+  decisions.md); keyboard state *(0x0C23A2E0), +75 = page. "Backspace" redrawn in the keyboard's Arial Bold 7.
+  Cursor map (chat keyboard): starts on the mode row; up from it wraps to the button row (Conv/Space,
+  OK/Enter, Delete, Backspace); down from the last letter row wraps to the mode row; right skips OK/Enter while
+  the line is empty. Room chat not sent yet: mkchat.py STEPS updated for this map, not rerun.
+- **English Dream Passport** (checked in-game, decisions.md "Home page browser"): HOME PAGE -> memory-card
+  screen (English) -> B, exit -> start page -> the home page link dials and loads tennis.dricas.ne.jp, which
+  now redirects to a DreamPipe page (dreampipe.net/Games/netdetennis, "DOWNLOAD CAPCOM KEY"). Route
+  work/net/mkbrowser.py -> browser.txt (needs a console with a NET File: flycast_net1/2). gdrom.py can now
+  add new files to existing directories (sorted records; fails if a directory sector would overflow).
+  The tennis-ball save icon (tools/dpicon.py) is not checked in-game yet: the browser has not saved a
+  DREAMKEY file in a test run.
+- **Screen headers 5 px higher** (gfx "dy": -5, decisions.md): GAME OPTIONS checked in-game (route
+  tools/routes/optsel.txt); the others previewed with `gfx.py preview`. gfx.py "dy" now moves the whole drawing
+  box (before, a negative dy was clamped to 0 when the text filled its box, so it did nothing).
+- Server address entry (user request): tcp_connect 0x8C01A13E passes the fixed host 0x0C10C220
+  (direct7.capcom.co.jp) to gethostbyname (call at 0x8C01A1CC) and htons(8888) at 0x8C01A170: a shim there
+  can use a player-entered address. The registration form's phone field (save+0, only sent to the server as
+  7109) takes letters, digits, '.', ':' and '@' on its keyboard, so it can hold "host:port". The CAPCOM menu
+  OPTION screen is the other candidate (not reached yet: route work/net/netopt.txt landed on EXIT).
+- Emulator: browser runs and timed-out runs leave stuck Flycasts too (this session: 15016 net1, 7508
+  tools/flycast, 4180 net2, 28772 flycast_tour). A new run in a Flycast folder that has a stuck instance hangs
+  without a single shot. Every copy has one now: reboot before the next emulator test.
 - Netplay: challenges and chat (a FIND A PLAYER challenge sent from inside a room also takes the 6406 path:
   check it); the mode-13 register-opponent prompt (string M0070 "さん" is the
   honorific after a name, blank in English on purpose).

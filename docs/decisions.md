@@ -22,3 +22,16 @@ The user pre-approved all work ("full approval to do everything you can"). Where
 - **Yes/No**: the dialog splits on '・' and highlights fixed widths, so the strings are "Yes・  No  ". The '・' glyph is blanked in the font (tools/fontpatch.py).
 - **Online play**: Capcom's server is emulated (server/). The original battle link was a modem call between the consoles (KDD). Flycast's modem only supports PPP, so the link is patched to run over the existing lobby TCP connection, with the server relaying the bytes (tools/asmpatch.py; see docs/re/protocol.md).
 - **Offline tournament**: added as an asm patch (tools/asmpatch_tour.py, docs/re/tournament.md).
+- **Soft keyboard start page**: text fields (handle, chat, comments) open on half-width ABC instead of
+  full-width Hiragana (asmpatch "soft keyboard starts on ABC"); players can still switch to kana.
+- **Screen headers on the blue circle rows** (NETWORK, GAME OPTIONS, BUTTON CONFIG, BALLOON SETTINGS,
+  ORIGINAL CHARACTER, SAVE / LOAD, COURT/MODE/PLAYER/SPEED SELECT) are drawn 5 px higher (gfx "dy": -5):
+  centred, they sat low in the circles (user).
+- **Home page browser**: the Japanese Dream Passport 3 is replaced by the English Dream Passport 2 from
+  Sonic Adventure 2 (dreamcast-talk.com thread t=14611; SG_DPLDR.BIN is identical in both). Sega's files
+  are not in git: put the archive's 2_DP.BIN, DPETC, DPFONT and DPTEX in assets/dp_en/ (git-ignored).
+  Our own DP2.INI (assets/disc) keeps the Japanese disc's start page, product page, user agent and
+  bookmarks and uses the game's screensaver images instead of SA2's. The SA2 screensaver GIFs (DPSS) are
+  not used. tools/dppatch.py replaces the save icon (grey "DREAM KEY") with a tennis ball (tools/dpicon.py).
+  The dreamcast-talk builds with no screensaver / no VMU menu need a Google sign-in to download; the
+  base build shows its memory-card screen first ("Press exit to continue").
