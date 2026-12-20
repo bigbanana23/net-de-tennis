@@ -39,6 +39,9 @@ Edit file: {"edits": [ ... ]}, each:
   - crisp: true/false. Outline styles on 1555 textures default to true: the outline and shadow
     are built pixel-exact from the thresholded fill (1-bit alpha would cut the anti-aliased
     ones into ragged edges). "crisp_thr": fill coverage threshold, default 128.
+  - pixel: true. Small text drawn 1:1 with the font's own hinted 1-bit glyphs (no supersampling,
+    no squeeze); size = font pixel size here, not cap height. Styles plain / shadow (fill +
+    shadow_off copy in the shadow colour); fill2 = vertical gradient over the cap height.
   - "rect": [u,v,w,h]  draw the English into this exact rectangle (what the game samples, as
     listed by tools/spritelog.py) without patching anything; the find box is still cleared.
 """
@@ -141,8 +144,57 @@ def hexc(c, default=None):
     return v + ((255,) if len(v) == 3 else ())
 
 
+def render_pixel(e, box_w, box_h):
+    """Style 'pixel': hinted 1-bit glyphs at 1:1, the way small UI text is drawn on PCs.
+    Readable at 10-12 px on 1-bit-alpha textures, where smoothed-then-thresholded text smears."""
+    lines = e['text'].split('\n')
+    f = font(e.get('font', 'tahomabd'), int(e.get('size', 11)))
+    fill = hexc(e.get('fill'), (255, 255, 255, 255))
+    fill2 = hexc(e.get('fill2'))
+    shadow = hexc(e.get('shadow'), (0, 0, 0, 255)) if e.get('style', 'shadow') == 'shadow' else None
+    so = [int(v) for v in e.get('shadow_off', [1, 1])]
+    lh = (e.get('line_h') or box_h / len(lines))
+    cb = f.getbbox('H')                       # cap top / baseline offsets from the draw origin
+    capt, base = cb[1], cb[3]
+    m = Image.new('1', (box_w, box_h), 0)
+    d = ImageDraw.Draw(m)
+    d.fontmode = '1'
+    tops = []
+    align = e.get('align', 'center')
+    for i, s in enumerate(lines):
+        lw = int(round(f.getlength(s)))
+        if lw + max(0, so[0]) > box_w:
+            print('  OVER %d px in %d: %r' % (lw + so[0], box_w, s))
+        x = (box_w - lw) // 2 if align == 'center' else (0 if align == 'left' else box_w - lw - max(0, so[0]))
+        x += e.get('margin', 0) if align == 'left' else 0
+        top = int(i * lh + (lh - (base - capt) - max(0, so[1])) // 2) + e.get('dy', 0)
+        tops.append(top)
+        d.text((x + e.get('dx', 0), top - capt), s, font=f, fill=1)
+    F = np.array(m)
+    out = np.zeros((box_h, box_w, 4), np.uint8)
+    if shadow is not None:
+        S = np.zeros_like(F)
+        H, W = F.shape
+        S[max(0, so[1]):, max(0, so[0]):] = F[:H - max(0, so[1]), :W - max(0, so[0])]
+        out[S & ~F] = shadow
+    if fill2:
+        col = np.zeros((box_h, 4), np.float32)
+        col[:] = fill
+        for i, top in enumerate(tops):
+            for yy in range(int(i * lh), min(box_h, int((i + 1) * lh))):
+                t = min(1, max(0, (yy - top) / max(1, base - capt - 1)))
+                col[yy] = [fill[k] + (fill2[k] - fill[k]) * t for k in range(4)]
+        rows = np.broadcast_to(np.rint(col)[:, None, :], out.shape).astype(np.uint8)
+        out[F] = rows[F]
+    else:
+        out[F] = fill
+    return Image.fromarray(out, 'RGBA')
+
+
 def render_text(e, box_w, box_h):
     """Render the English text into an RGBA image of exactly box size."""
+    if e.get('pixel'):
+        return render_pixel(e, box_w, box_h)
     SS = 4
     text = e['text']
     lines = text.split('\n')

@@ -97,10 +97,13 @@
   (work/net/ipgdi.py) also hangs at "Dialing...". Offline runs also leave a stuck process now. Reboot first.
 
 ## Next
-- **Cleanup (user request, 2026-12-19): the graphical text on the netplay screens is hard to read. Revise it**
-  The user named the plaza menu: the HANDLE and NATIONAL RANK labels, and the descriptions next to the buttons
-  ("Play now! Any opponent level" etc., the 10 px body text in NETWK_B tex1/tex4). Try a larger or bolder pixel
-  font, more contrast and less shadow, then check it in-game (route work/net/login1.txt, shots c4/c5).
+- **Netplay text readability (user request), partly done 2026-12-19**: all network body text (NETWK_B
+  tex1/tex4 descriptions, HANDLE / NATIONAL RANK, NETWK_A Terms) is now Tahoma Bold 11 in hinted 1-bit glyphs
+  (gfx.py "pixel": true, decisions.md). Checked in-game: Terms (tools/routes/terms.txt). Still to check in-game:
+  the plaza menu (route work/net/login1.txt, shots c4/c5; needs a reboot to clear the stuck Flycasts first).
+  "In the same Battle Room," became "In your Battle Room," to fit its 140-px box. Candidates if the user wants
+  more: the registration form labels (NETWK_A tex2, Arial Narrow outlined in dark red) and the Handle / Capcom ID
+  / Estimated Charges captions (Arial Bold 12 outlined).
 - Netplay: AUTO MATCH, challenges and chat; the mode-13 register-opponent prompt (string M0070 "さん" is the
   honorific after a name, blank in English on purpose).
 - Check the lobby graphics in-game (NETWK_B buttons, status, genre, CAPCOM INFO header): the lobby

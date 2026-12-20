@@ -8,9 +8,10 @@ The user pre-approved all work ("full approval to do everything you can"). Where
   - Menus (Game Options, Balloon/Button Config, Original Character, Save/Load): Segoe UI Bold 13. Titles in Arial Black 17, centred on their own width by an asm shim.
   - Network buttons and captions: Impact 14, titles Impact 16. This matches the game's own English art ("HERE COMES A NEW CHALLENGER"), so the original OPTION/EXIT/SEARCH art is redrawn in Impact too.
   - NETWORK menu: Arial Black 17, matching the original EXIT.
-  - Network body text (lobby/room/genre descriptions, Terms): 10 px (Arial Narrow Bold; the Terms in Arial),
-    white with a crisp 1-px black drop shadow and no outline (gfx.py style "shadow" on 1555 = crisp), like the
-    original's pixel captions. A full outline at this size fused neighbouring letters into dark smears.
+  - Network body text (lobby/room/genre descriptions, Terms, the plaza's HANDLE / NATIONAL RANK labels):
+    Tahoma Bold 11 drawn as the font's own hinted 1-bit glyphs at 1:1 (gfx.py "pixel": true), white (labels
+    gold) with a 1-px black drop shadow and no outline. Smoothed text cut to 1-bit alpha came out thin and
+    uneven (user: hard to read); a full outline at this size fused neighbouring letters into dark smears.
 - **Soft keyboard mode keys**: the FIND A PLAYER keyboard's one-cell 全/半 keys are labelled "F"/"H" (initials of the
   registration keyboard's Full/Half), since no word fits 13 px at the keyboard's font size.
 - **Label alignment**: labels the game anchors at one edge are aligned to that edge: option rows left, Original Character rows right (against the colon). Everything else is centred.
