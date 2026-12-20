@@ -92,7 +92,13 @@ def sprite_rects(sp):
 
 
 def raw_of(name):
-    return open(os.path.join(ROOT, 'work', 'slw', name + '.bin'), 'rb').read()
+    p = os.path.join(ROOT, 'work', 'slw', name + '.bin')
+    if not os.path.exists(p):            # fresh clone: decompress the disc's archive (work/disc, build.py)
+        import slw
+        data = bytes(slw.decompress(open(os.path.join(ROOT, 'work', 'disc', name + '.SLW'), 'rb').read())[0])
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        open(p, 'wb').write(data)
+    return open(p, 'rb').read()
 
 
 def layout_of(name):

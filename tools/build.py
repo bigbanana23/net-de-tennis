@@ -41,6 +41,16 @@ def main():
     os.chdir(ROOT)
     os.makedirs('build/disc', exist_ok=True)
     repl = {}
+    if not os.path.exists('work/disc/1ST_READ.BIN'):     # fresh clone: extract the player's own disc
+        print('extracting rom/track03.bin -> work/disc ...')
+        t = gdrom.GDTrack('rom/track03.bin')
+        for n in t.files:
+            p = os.path.join('work/disc', n)
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            open(p, 'wb').write(t.read(n))
+    if not a.no_gfx and not os.path.isdir('gfx/out'):    # git-ignored: rebuilt from the disc's archives
+        import subprocess
+        subprocess.run([sys.executable, os.path.join('tools', 'gfx.py'), 'build'], check=True)
 
     exe = bytearray(open('work/disc/1ST_READ.BIN', 'rb').read())
     if not a.no_text:
