@@ -6,4 +6,6 @@ __pycache__/
 *.pyc
 flycast.exe
 assets/disc/S24RM04.FON
+# English Dream Passport (Sega's binaries, from Sonic Adventure 2): not redistributed in git
+assets/dp_en/
 server/data/

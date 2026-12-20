@@ -82,13 +82,21 @@ def main():
     import fontpatch
     fontpatch.main()              # derived from work/disc, regenerated every build
     extra = os.path.join('build', 'extra_files.json')
-    if os.path.exists('assets/disc'):
-        for dp, dn, fn in os.walk('assets/disc'):
-            for f in fn:
+    # assets/dp_en: English Dream Passport (2_DP.BIN, DPETC, DPFONT, DPTEX; git-ignored, see
+    # docs/decisions.md). New names (DP2.INI, DP2.DPS, EU fonts, ...) are added to the disc.
+    # assets/disc comes last, so it wins (our DP2.INI). tools/dppatch.py then patches 2_DP.BIN.
+    for root in ('assets/dp_en', 'assets/disc'):
+        if not os.path.exists(root):
+            continue
+        for dp, dn, fn in os.walk(root):
+            for f in sorted(fn):
                 p = os.path.join(dp, f)
-                rel = os.path.relpath(p, 'assets/disc').replace('\\', '/')
+                rel = os.path.relpath(p, root).replace('\\', '/')
                 repl[rel] = open(p, 'rb').read()
                 print('asset:', rel)
+    if os.path.exists('assets/dp_en/2_DP.BIN'):
+        import dppatch                # English browser: VMU icon etc.
+        repl['2_DP.BIN'] = dppatch.apply(repl['2_DP.BIN'])
 
     if a.no_disc:
         return

@@ -124,18 +124,84 @@ def make_sector(lba, data2048):
     return bytes(sec)
 
 
+def _dir_records(data):
+    """Split a directory extent into its records (bytes), in disc order."""
+    recs, pos = [], 0
+    while pos < len(data):
+        ln = data[pos]
+        if ln == 0:
+            pos = (pos // 2048 + 1) * 2048
+            continue
+        recs.append(bytes(data[pos:pos + ln]))
+        pos += ln
+    return recs
+
+
+def _file_record(template, name, lba, size):
+    """A file record shaped like `template` (same date / volume fields) for NAME;1."""
+    nm = name.encode('ascii') + b';1'
+    ln = 33 + len(nm) + (1 - len(nm) % 2)
+    r = bytearray(ln)
+    r[0] = ln
+    struct.pack_into('<I', r, 2, lba)
+    struct.pack_into('>I', r, 6, lba)
+    struct.pack_into('<I', r, 10, size)
+    struct.pack_into('>I', r, 14, size)
+    r[18:25] = template[18:25]          # recording date
+    r[25] = 0                           # flags: plain file
+    r[28:32] = template[28:32]          # volume sequence number
+    r[32] = len(nm)
+    r[33:33 + len(nm)] = nm
+    return bytes(r)
+
+
+def _layout_dir(recs, nsec, dname):
+    """Lay records into nsec sectors (none may straddle a sector boundary)."""
+    out = bytearray(nsec * 2048)
+    pos = 0
+    for r in recs:
+        if pos % 2048 + len(r) > 2048:
+            pos = (pos // 2048 + 1) * 2048
+        if pos + len(r) > len(out):
+            raise ValueError('directory %s is full: new files need it to grow (not supported)' % dname)
+        out[pos:pos + len(r)] = r
+        pos += len(r)
+    return out
+
+
 def build_track(orig_path, out_path, replacements, base_lba=TRACK_LBA, verbose=True):
     """Write a new track03 with files replaced. A file that fits its old sector run is
     rewritten in place; a bigger one is appended after the last sector and its directory
-    record (and PVD volume size) updated. Only touched sectors are regenerated."""
+    record (and PVD volume size) updated. A name not on the disc is a new file: appended,
+    and a record inserted (sorted) into its existing parent directory, which must have room.
+    Only touched sectors are regenerated."""
     import shutil
     t = GDTrack(orig_path, base_lba)
     shutil.copyfile(orig_path, out_path)
     end_lba = base_lba + t.nsect
     dir_patches = {}  # name -> (newlba, newsize)
+    new_files = {}    # parent dir ('/' or 'DPETC') -> [(name, lba, size)]
     sector_writes = {}
     used = sorted((l, l + (s + 2047) // 2048) for l, s in t.files.values())
+    # match names case-insensitively (the disc is upper case)
+    upper = {k.upper(): k for k in t.files}
     for name, data in replacements.items():
+        name = upper.get(name.upper(), name)
+        if name not in t.files:
+            parent, _, base = name.upper().rpartition('/')
+            parent = parent or '/'
+            if parent not in t.dirs:
+                raise ValueError('new file %s: no directory %s on the disc' % (name, parent))
+            new_n = (len(data) + 2047) // 2048
+            nl = end_lba
+            end_lba += new_n
+            pad = data + b'\x00' * (new_n * 2048 - len(data))
+            for i in range(new_n):
+                sector_writes[nl + i] = pad[i * 2048:(i + 1) * 2048]
+            new_files.setdefault(parent, []).append((base, nl, len(data)))
+            if verbose:
+                print(f'  {name}: new file at {nl} ({len(data)})')
+            continue
         lba, size = t.files[name]
         old_n = (size + 2047) // 2048
         new_n = (len(data) + 2047) // 2048
@@ -178,6 +244,18 @@ def build_track(orig_path, out_path, replacements, base_lba=TRACK_LBA, verbose=T
                     struct.pack_into('>I', data, pos + 14, s)
                     changed = True
             pos += ln
+        if dname in new_files:
+            recs = _dir_records(data)
+            have = {r[33:33 + r[32]].split(b';')[0].upper() for r in recs[2:]}
+            tmpl = next((r for r in recs[2:] if not r[25] & 2), recs[0])
+            for base, a, s in new_files[dname]:
+                if base.encode('ascii') in have:
+                    raise ValueError('new file %s/%s already exists' % (dname, base))
+                recs.append(_file_record(tmpl, base, a, s))
+            # '.' and '..' stay first; the rest sorted by name (ISO 9660 order)
+            recs = recs[:2] + sorted(recs[2:], key=lambda r: r[33:33 + r[32]].split(b';')[0])
+            data = _layout_dir(recs, nsec, dname)
+            changed = True
         if changed:
             for i in range(nsec):
                 sector_writes[dlba + i] = bytes(data[i * 2048:(i + 1) * 2048])
