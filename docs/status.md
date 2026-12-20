@@ -105,7 +105,14 @@
   mail) and the billing screens use the same labels but were only previewed. "In the same Battle Room," became
   "In your Battle Room," to fit its 140-px box. Estimated Charges (Arial Bold 12 outlined) reads fine in-game;
   it now shows "0 yen/ 2,000 yen" (M0117 was "Y").
-- Netplay: AUTO MATCH, challenges and chat; the mode-13 register-opponent prompt (string M0070 "さん" is the
+- **AUTO MATCH works (2026-12-20)**: Room 1-1 -> AUTO MATCH on both consoles -> 6501 -> player select
+  (1P + 2P) -> court select -> synchronized singles match. Needed a server fix: in-room matches take their
+  setup only from 6406 (the game skips its genre defaults in state 13 / auto match), so capcomd now always
+  sends 6406 with the genre defaults (protocol.md 6406). Before, player select showed no 2P and its timer
+  ran below zero. Routes: `python work/net/mkauto.py 30` -> auto1.txt / auto1b.txt. work/net/ramdiff4.py
+  diffs RAM between two runs of two consoles each (keeps only consistent differences).
+- Netplay: challenges and chat (a FIND A PLAYER challenge sent from inside a room also takes the 6406 path:
+  check it); the mode-13 register-opponent prompt (string M0070 "さん" is the
   honorific after a name, blank in English on purpose).
 - Check the lobby graphics in-game (NETWK_B buttons, status, genre, CAPCOM INFO header): the lobby
   is reachable now (routes above). Run the spritelog build through it to get the exact sprite rectangles. Menu input

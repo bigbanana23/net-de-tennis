@@ -593,14 +593,22 @@ class Client:
         elif cmd == 0x7507:
             m = self.match
             if m:
+                # 6406: [room id LE16][n][config] -> obj+0x3BFC, copied by 0x8C01BDAC into the
+                # game settings 0x0C1B3F04: cfg 0-5 -> +91,+93,+132,+131,+133,+134 (0 -> 85),
+                # cfg 16-19 -> +128,+129,+130,+135 (match init copies +128/+129/+130 to the
+                # match struct +17/+18/+16). A match started inside a Battle Room (AUTO MATCH,
+                # or a challenge while in state 13) takes its setup from this alone: the game
+                # skips its genre defaults (0x8C01BE98 r4=0). Without it +128/+130 stay 0 and
+                # player select shows no 2P and never ends. So always send the game's own
+                # genre defaults (0x8C01BE1A); OPEN BATTLE re-applies them anyway.
+                genre = max(0, min(2, (m.p[0].plaza or 1) - 1))   # plaza 1-3 = SINGLES/DOUBLES/CO-OP
+                cfg = bytearray(20)
+                cfg[2] = 3
+                cfg[5] = 85
+                cfg[16], cfg[18] = ((1, 2), (3, 4), (2, 4))[genre]
                 if srv.rules is not None:
-                    # 6406: [room id LE16][n][config] -> obj+0x3BFC, copied by 0x8C01BDAC into the
-                    # game settings 0x0C1B3F04: cfg 0-5 -> +91,+93,+132,+131,+133,+134 (0 -> 85),
-                    # cfg 16-19 -> +128,+129,+130,+135 (match init copies +128/+129/+130 to the
-                    # match struct +17/+18/+16).
-                    cfg = bytearray(20)
                     cfg[16], cfg[18] = srv.rules
-                    S(0x6406, struct.pack('<H', self.room or 0) + bytes([len(cfg)]) + bytes(cfg))
+                S(0x6406, struct.pack('<H', self.room or 0) + bytes([len(cfg)]) + bytes(cfg))
                 S(0x6702, m.code.encode('latin1'))
         elif cmd == 0x7606:
             m = self.match
