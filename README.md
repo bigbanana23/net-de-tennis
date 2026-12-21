@@ -27,20 +27,21 @@ You need your own dump of the Japanese disc, *Net de Tennis v1.004 (2000)(Capcom
 | track03.bin (original) | `fe39e3a36cb0c90cc1d002dddfe42e0990fdda4a` |
 | track03.bin (patched) | `61d1517ad5ce8bb35b9544cadde21216c52704ce` |
 
-1. Download `netdetennis_en_1.0b.zip` from the Releases page.
+1. Download `netdetennis_en_track03.xdelta` from the Releases page.
 2. Apply the patch to track03.bin with xdelta3 (or a front end such as Delta Patcher):
    `xdelta3 -d -s track03.bin netdetennis_en_track03.xdelta track03_en.bin`
 3. Put track03_en.bin, renamed to track03.bin, next to the original track01.bin and track02.raw,
-   and load `netdetennis_en.gdi` from the zip. Tracks 1 and 2 are unchanged.
+   and load the original .gdi file. Tracks 1 and 2 are unchanged.
 
 ## Playing online
-Run the server (Python 3, standard library only; also in the release as `net-de-tennis-server-1.0b.zip`) on a machine the consoles or emulators can reach:
+Run the server (Python 3, standard library only; the release has `capcomd.py`, `userdb.py` and `dnsd.py`: keep them in
+one folder, then run `python capcomd.py` there) on a machine the consoles or emulators can reach:
 
     python server/capcomd.py --listen 0.0.0.0            # lobby, TCP port 8888
 
 Then, when you register in the game's network menu, put the server's address in the **phone number**
 field, for example `192.168.1.20` or `tennis.example.org:8888`. Users and results are kept in
-`server/data/capcom.db` (`python server/userdb.py list|show UID|recount`).
+`data/capcom.db` beside the scripts (`python userdb.py list|show UID|recount`).
 
 If you'd rather redirect the original host name, run the DNS server as well and point the console's
 DNS at it:

@@ -8,9 +8,9 @@ Standalone:  python server/userdb.py [--db PATH] list | show UID | recount | imp
 """
 import argparse, json, os, random, sqlite3, time
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT_DB = os.path.join(ROOT, 'server', 'data', 'capcom.db')
-LEGACY_JSON = os.path.join(ROOT, 'server', 'data', 'users.json')
+HERE = os.path.dirname(os.path.abspath(__file__))      # server/ in the repo, or wherever the release .py files are
+DEFAULT_DB = os.path.join(HERE, 'data', 'capcom.db')
+LEGACY_JSON = os.path.join(HERE, 'data', 'users.json')
 
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS users (

@@ -647,7 +647,9 @@ async def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--listen', default='0.0.0.0')
     ap.add_argument('--port', type=int, default=8888)
-    ap.add_argument('--log', default=os.path.join(ROOT, 'work', 'capcomd.log'))
+    in_repo = os.path.isdir(os.path.join(ROOT, 'tools'))     # else: release copy, log next to the script
+    ap.add_argument('--log', default=os.path.join(ROOT, 'work', 'capcomd.log') if in_repo else
+                    os.path.join(os.path.dirname(os.path.abspath(__file__)), 'capcomd.log'))
     ap.add_argument('--db', default=DEFAULT_DB, help='SQLite user database (created on first run; '
                     'imports server/data/users.json if that exists)')
     ap.add_argument('--relay-dump', help='directory for raw battle relay streams (one file per side)')
