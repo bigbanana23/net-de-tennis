@@ -183,6 +183,9 @@
   SAVE / LOAD keeps the unlock (work/tour/mksave.py -> c_save: saved to A-1, bytes cleared in RAM, LOAD brings
   them back). Original character as the player: works to CHAMPION (work/tour/mkoc.py oc5, 2026-12-20). Left: real
   hardware. Details: docs/re/tournament.md.
+- **v1.0b published (2026-12-20)**: github.com/bigbanana23/Net-De-Tennis, tag v1.0b. Release assets built in
+  work/release (xdelta3 of track03 incl. Dream Passport, made with work/xdelta; server zip). gfx/out is no longer
+  tracked (stripped from history; build.py rebuilds it and extracts work/disc on a fresh clone).
 - **Release check (2026-12-20, build after 08d3b37)**: clean build; boot; tournament routes c_full, c_lose, c_exh,
   c_r4m, c_save; online challenge -> accept -> court select -> synchronized match on two consoles (pair.sh racc,
   chacc_a/b). Leftover Japanese in text/main.json is intentional: kana input tables, the name filter's word list
